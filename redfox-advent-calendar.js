@@ -1,15 +1,13 @@
 /* RED FOX — NEW YEAR ADVENT CALENDAR
- * Visual overlay for the Safari game list page.
- * Uses the game server's HTTP Date header; never trusts the player's clock
- * for unlock decisions. Does not modify Encounter answer/gameplay logic.
+ * Calendar overlay for the Safari game page.
+ * Unlocks are calculated from the game's own remaining-time display (#time_left).
+ * Keeps the original RED FOX time panel directly below the calendar.
  */
 (function (window, document) {
   'use strict';
 
   var CONFIG = {
-    // Set the exact game start date here, keeping the server's 16:00 start.
-    // Example: '2026-12-20T16:00:00+07:00'
-    START_AT: null,
+    GAME_DURATION_MS: 126 * 60 * 60 * 1000,
     INTERVAL_MS: 2 * 60 * 60 * 1000,
     IMAGE_URL: 'https://kemerovo.redfoxkrsk.ru/static/up/images/snow.png',
     LINKS: {
@@ -23,10 +21,8 @@
   var PATH_RE = /^\/play\/safari\/?$/i;
   var ROOT_ID = 'rf-advent-calendar';
   var STYLE_ID = 'rf-advent-calendar-style';
-  var SYNC_URL = '/play/safari/';
-  var serverOffset = null;
-  var syncBusy = false;
   var cells = [];
+  var timePanel = null;
 
   function isTargetPage() {
     return PATH_RE.test((window.location && window.location.pathname) || '');
@@ -38,8 +34,9 @@
       'html.rfac-page,body.rfac-page{min-height:100%;background:#071526!important;}',
       'body.rfac-page{overflow-x:hidden;color:#f8e8c6;}',
       'body.rfac-page .container{width:100%!important;max-width:none!important;box-sizing:border-box;padding:12px!important;margin:0 auto!important;}',
-      'body.rfac-page .container>.team_name,body.rfac-page .container>h1,body.rfac-page .container>.item,body.rfac-page .time,body.rfac-page .locations{display:none!important;}',
-      '#'+ROOT_ID+'{width:min(100%,760px);margin:0 auto 28px;position:relative;color:#fff4d8;font-family:Georgia,"Times New Roman",serif;}',
+      'body.rfac-page .container>.team_name,body.rfac-page .container>h1,body.rfac-page .container>.item,body.rfac-page .locations{display:none!important;}',
+      'body.rfac-page .time{display:block!important;position:relative!important;inset:auto!important;float:none!important;width:min(100%,760px)!important;margin:12px auto 24px!important;padding:10px 14px!important;box-sizing:border-box!important;border:1px solid rgba(255,199,91,.35)!important;border-radius:10px!important;background:rgba(17,35,54,.96)!important;color:#ffe8b0!important;text-align:center!important;z-index:1;}',
+      '#'+ROOT_ID+'{width:min(100%,760px);margin:0 auto;position:relative;color:#fff4d8;font-family:Georgia,"Times New Roman",serif;}',
       '#'+ROOT_ID+' *{box-sizing:border-box;}',
       '#'+ROOT_ID+' .rfac-stage{position:relative;width:100%;overflow:hidden;border-radius:12px;box-shadow:0 18px 55px rgba(0,0,0,.55),0 0 35px rgba(255,176,46,.13);background:#10233a;}',
       '#'+ROOT_ID+' .rfac-art{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none;}',
@@ -49,16 +46,14 @@
       '#'+ROOT_ID+' .rfac-cell.is-locked:before{background:rgba(5,12,22,.05);}',
       '#'+ROOT_ID+' .rfac-cell.is-open:before{border-color:rgba(255,205,91,.9);background:rgba(255,176,40,.09);box-shadow:inset 0 0 20px rgba(255,188,54,.22),0 0 17px rgba(255,177,49,.55);}',
       '#'+ROOT_ID+' .rfac-cell.is-open:hover:before{background:rgba(255,196,74,.2);box-shadow:inset 0 0 25px rgba(255,188,54,.3),0 0 24px rgba(255,190,75,.8);}',
-      '#'+ROOT_ID+' .rfac-timer{position:relative;display:block;max-width:94%;margin:0 0 5% 0;padding:2px 5px;border:1px solid rgba(255,222,145,.7);border-radius:5px;background:rgba(20,10,3,.84);color:#ffe7a2;font:700 clamp(7px,1.35vw,11px)/1.2 Arial,sans-serif;letter-spacing:.02em;text-shadow:0 1px 2px #000;white-space:nowrap;box-shadow:0 1px 5px rgba(0,0,0,.5);}',
+      '#'+ROOT_ID+' .rfac-timer{position:relative;display:block;max-width:94%;margin:0 0 5%;padding:2px 5px;border:1px solid rgba(255,222,145,.7);border-radius:5px;background:rgba(20,10,3,.84);color:#ffe7a2;font:700 clamp(7px,1.35vw,11px)/1.2 Arial,sans-serif;letter-spacing:.02em;text-shadow:0 1px 2px #000;white-space:nowrap;box-shadow:0 1px 5px rgba(0,0,0,.5);}',
       '#'+ROOT_ID+' .rfac-cell.is-open .rfac-timer{background:rgba(116,48,5,.9);color:#fff3c1;border-color:#ffd36c;}',
       '#'+ROOT_ID+' .rfac-cell.is-pending{cursor:default;}',
-      '#'+ROOT_ID+' .rfac-cell.is-pending .rfac-timer{border-color:rgba(255,255,255,.55);}',
       '#'+ROOT_ID+' .rfac-cell.rfac-day31{left:39%!important;width:22%!important;}',
       '#'+ROOT_ID+' .rfac-status{margin:12px auto 0;padding:11px 14px;max-width:620px;border:1px solid rgba(255,199,91,.35);border-radius:10px;background:linear-gradient(135deg,rgba(17,35,54,.96),rgba(53,26,13,.94));text-align:center;color:#ffe8b0;font:600 13px/1.5 Arial,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25);}',
-      '#'+ROOT_ID+' .rfac-status strong{color:#fff2c9;}',
       '#'+ROOT_ID+' .rfac-toast{position:fixed;z-index:99999;left:50%;bottom:22px;transform:translate(-50%,18px);width:min(92vw,420px);padding:13px 16px;border:1px solid rgba(255,211,119,.7);border-radius:10px;background:rgba(20,20,23,.96);color:#fff0c8;text-align:center;font:600 14px/1.45 Arial,sans-serif;box-shadow:0 10px 35px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;}',
       '#'+ROOT_ID+' .rfac-toast.is-visible{opacity:1;transform:translate(-50%,0);}',
-      '@media(max-width:520px){body.rfac-page .container{padding:5px!important;}#'+ROOT_ID+'{width:100%;}#'+ROOT_ID+' .rfac-stage{border-radius:5px;}#'+ROOT_ID+' .rfac-timer{padding:1px 2px;margin-bottom:4%;font-size:clamp(6px,1.65vw,8px);border-radius:3px;}#'+ROOT_ID+' .rfac-cell:before{border-width:1px;}#'+ROOT_ID+' .rfac-status{margin:8px 4px 0;padding:9px;font-size:12px;}}',
+      '@media(max-width:520px){body.rfac-page .container{padding:5px!important;}body.rfac-page .time{margin:8px auto 18px!important;padding:8px!important;font-size:13px;}#'+ROOT_ID+'{width:100%;}#'+ROOT_ID+' .rfac-stage{border-radius:5px;}#'+ROOT_ID+' .rfac-timer{padding:1px 2px;margin-bottom:4%;font-size:clamp(6px,1.65vw,8px);border-radius:3px;}#'+ROOT_ID+' .rfac-cell:before{border-width:1px;}#'+ROOT_ID+' .rfac-status{margin:8px 4px 0;padding:9px;font-size:12px;}}',
       '@media(prefers-reduced-motion:reduce){#'+ROOT_ID+' *,#'+ROOT_ID+' *:before{transition:none!important;}}'
     ].join('');
     var style = document.createElement('style');
@@ -67,52 +62,29 @@
     (document.head || document.documentElement).appendChild(style);
   }
 
-  function getStartTime() {
-    if (!CONFIG.START_AT) return null;
-    var value = Date.parse(CONFIG.START_AT);
-    return isFinite(value) ? value : null;
+  function parseRemainingTime() {
+    var node = document.getElementById('time_left');
+    if (!node) return null;
+    var value = (node.textContent || '').replace(/\s+/g, ' ').trim();
+    if (!value) return null;
+
+    // Engine format: "11 д. 19:45:11" (days are optional).
+    var match = value.match(/(?:(\d+)\s*д\.?\s*)?(\d{1,2}):([0-5]?\d):([0-5]?\d)/i);
+    if (!match) return null;
+
+    var days = Number(match[1] || 0);
+    var hours = Number(match[2]);
+    var minutes = Number(match[3]);
+    var seconds = Number(match[4]);
+    if (hours > 23 || minutes > 59 || seconds > 59) return null;
+
+    return (((days * 24 + hours) * 60 + minutes) * 60 + seconds) * 1000;
   }
 
-  function serverNow() {
-    return serverOffset === null ? null : Date.now() + serverOffset;
-  }
-
-  function syncServerTime() {
-    if (syncBusy) return Promise.resolve(false);
-    syncBusy = true;
-    var url = SYNC_URL + (SYNC_URL.indexOf('?') === -1 ? '?' : '&') + '_rfac=' + Date.now();
-
-    return fetch(url, {
-      method: 'HEAD',
-      cache: 'no-store',
-      credentials: 'same-origin'
-    }).then(function (response) {
-      var dateHeader = response.headers.get('Date');
-      if (!dateHeader) throw new Error('No Date header');
-      var parsed = Date.parse(dateHeader);
-      if (!isFinite(parsed)) throw new Error('Invalid Date header');
-      serverOffset = parsed - Date.now();
-      return true;
-    }).catch(function () {
-      return fetch(url, {
-        method: 'GET',
-        cache: 'no-store',
-        credentials: 'same-origin'
-      }).then(function (response) {
-        var dateHeader = response.headers.get('Date');
-        if (!dateHeader) throw new Error('Server time unavailable');
-        var parsed = Date.parse(dateHeader);
-        if (!isFinite(parsed)) throw new Error('Invalid server time');
-        serverOffset = parsed - Date.now();
-        return true;
-      }).catch(function () {
-        return false;
-      });
-    }).then(function (ok) {
-      syncBusy = false;
-      renderAll();
-      return ok;
-    });
+  function getElapsedTime() {
+    var remaining = parseRemainingTime();
+    if (remaining === null) return null;
+    return Math.max(0, CONFIG.GAME_DURATION_MS - remaining);
   }
 
   function pad(value) {
@@ -121,17 +93,13 @@
 
   function formatRemaining(ms) {
     if (ms <= 0) return 'ОТКРЫТО';
-    var total = Math.floor(ms / 1000);
+    var total = Math.ceil(ms / 1000);
     var days = Math.floor(total / 86400);
     var hours = Math.floor((total % 86400) / 3600);
     var mins = Math.floor((total % 3600) / 60);
     var secs = total % 60;
     if (days > 0) return days + 'д ' + pad(hours) + ':' + pad(mins) + ':' + pad(secs);
     return pad(hours) + ':' + pad(mins) + ':' + pad(secs);
-  }
-
-  function unlockAt(day, start) {
-    return start + ((day - 1) * CONFIG.INTERVAL_MS);
   }
 
   function showToast(message) {
@@ -146,18 +114,14 @@
   }
 
   function onCellClick(day) {
-    var start = getStartTime();
-    var now = serverNow();
-    if (now === null) {
-      showToast('Не удалось получить серверное время. Обновите страницу чуть позже.');
+    var elapsed = getElapsedTime();
+    if (elapsed === null) {
+      showToast('Не удалось прочитать таймер игры. Обновите страницу.');
       return;
     }
-    if (start === null) {
-      showToast('Расписание ещё настраивается. Скоро календарь будет запущен.');
-      return;
-    }
-    if (now < unlockAt(day, start)) {
-      showToast('Окошко №' + day + ' откроется через ' + formatRemaining(unlockAt(day, start) - now) + '.');
+    var opensAfter = (day - 1) * CONFIG.INTERVAL_MS;
+    if (elapsed < opensAfter) {
+      showToast('Окошко №' + day + ' откроется через ' + formatRemaining(opensAfter - elapsed) + '.');
       return;
     }
     var href = CONFIG.LINKS[day];
@@ -186,6 +150,8 @@
     if (document.getElementById(ROOT_ID)) return;
     var container = document.querySelector('.container');
     if (!container) return;
+
+    timePanel = document.querySelector('.time');
 
     var root = document.createElement('section');
     root.id = ROOT_ID;
@@ -227,7 +193,7 @@
 
     var status = document.createElement('div');
     status.className = 'rfac-status';
-    status.innerHTML = '<strong>RED FOX · НОВОГОДНИЙ АДВЕНТ-КАЛЕНДАРЬ</strong><br>Каждое следующее окошко открывается через 2 часа после предыдущего. Время синхронизируется с сервером игры.';
+    status.textContent = 'RED FOX · НОВОГОДНИЙ АДВЕНТ-КАЛЕНДАРЬ. Каждое следующее окошко открывается через 2 часа после начала игры. Отсчёт синхронизирован с таймером RED FOX.';
 
     var toast = document.createElement('div');
     toast.className = 'rfac-toast';
@@ -238,29 +204,28 @@
     root.appendChild(status);
     root.appendChild(toast);
     container.insertBefore(root, container.firstChild);
+
+    // Keep the engine's original clock and countdown immediately below the calendar.
+    if (timePanel && timePanel.parentNode) {
+      root.parentNode.insertBefore(timePanel, root.nextSibling);
+    }
   }
 
   function renderAll() {
     if (!cells.length) return;
-    var start = getStartTime();
-    var now = serverNow();
+    var elapsed = getElapsedTime();
 
     cells.forEach(function (cell) {
       cell.button.classList.remove('is-open', 'is-locked', 'is-pending');
-      if (now === null) {
+      if (elapsed === null) {
         cell.button.classList.add('is-pending');
-        cell.timer.textContent = 'СЕРВЕР...';
-        cell.button.setAttribute('aria-label', 'День ' + cell.day + ': синхронизация серверного времени');
-        return;
-      }
-      if (start === null) {
-        cell.button.classList.add('is-pending');
-        cell.timer.textContent = 'СКОРО';
-        cell.button.setAttribute('aria-label', 'День ' + cell.day + ': расписание настраивается');
+        cell.timer.textContent = 'ТАЙМЕР...';
+        cell.button.setAttribute('aria-label', 'День ' + cell.day + ': ожидание таймера игры');
         return;
       }
 
-      var remaining = unlockAt(cell.day, start) - now;
+      var opensAfter = (cell.day - 1) * CONFIG.INTERVAL_MS;
+      var remaining = opensAfter - elapsed;
       if (remaining <= 0) {
         cell.button.classList.add('is-open');
         cell.timer.textContent = 'ОТКРЫТО';
@@ -280,12 +245,10 @@
     document.body.classList.add('rfac-page');
     createCalendar();
     renderAll();
-    syncServerTime();
     window.setInterval(renderAll, 1000);
-    window.setInterval(syncServerTime, 60000);
 
     if (window.console && console.info) {
-      console.info('[RED FOX] Advent Calendar initialized');
+      console.info('[RED FOX] Advent Calendar initialized; using #time_left');
     }
   }
 
