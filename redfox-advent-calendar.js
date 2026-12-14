@@ -25,6 +25,7 @@
   var cells = [];
   var timePanel = null;
   var progressByPath = Object.create(null);
+  var taskProgressValues = [];
   var tooltip = null;
   var globalProgress = null;
   var snowLayer = null;
@@ -202,6 +203,7 @@
 
   function buildProgressIndex() {
     progressByPath = Object.create(null);
+    taskProgressValues = [];
     var items = document.querySelectorAll('.item a[href]');
     Array.prototype.forEach.call(items, function (link) {
       var path;
@@ -217,10 +219,12 @@
         var track = bar.parentElement ? window.getComputedStyle(bar.parentElement).width : '';
         percent = parseFloat(track) > 0 ? (parseFloat(computed) / parseFloat(track)) * 100 : 0;
       }
+      var taskPercent = Math.max(0, Math.min(100, isFinite(percent) ? percent : 0));
+      taskProgressValues.push(taskPercent);
       progressByPath[path] = {
         title: titleNode ? titleNode.textContent.trim() : ('Уровень ' + path.split('/').pop()),
         count: countNode ? countNode.textContent.replace(/\s+/g, ' ').trim() : '',
-        percent: Math.max(0, Math.min(100, isFinite(percent) ? percent : 0))
+        percent: taskPercent
       };
     });
   }
@@ -313,11 +317,11 @@
       opened = Math.max(0, Math.min(31, Math.floor(elapsed / CONFIG.INTERVAL_MS) + 1));
       if (elapsed >= 30 * CONFIG.INTERVAL_MS) opened = 31;
     }
-    var percent = opened / 31 * 100;
-    var count = globalProgress.querySelector('.rfac-global-count');
+    var totalTaskProgress = taskProgressValues.reduce(function (sum, value) { return sum + value; }, 0);
+    // Calendar percentage is the combined progress of all 31 tasks; tasks without progress count as 0.
+    var percent = Math.max(0, Math.min(100, totalTaskProgress / 31));
     var fill = globalProgress.querySelector('.rfac-global-fill');
     var label = globalProgress.querySelector('.rfac-global-percent');
-    if (count) count.textContent = opened + ' / 31';
     var openLabel = globalProgress.querySelector('.rfac-global-open-label');
     if (openLabel) openLabel.textContent = opened + ' из 31 окошек открыто';
     if (fill) fill.style.width = percent + '%';
@@ -483,8 +487,7 @@
     globalHead.appendChild(kicker); globalHead.appendChild(percent);
     var titleRow = document.createElement('div'); titleRow.className = 'rfac-global-head';
     var title = document.createElement('strong'); title.textContent = 'ПРОГРЕСС КАЛЕНДАРЯ'; title.style.fontSize = '14px'; title.style.letterSpacing = '.04em';
-    var count = document.createElement('span'); count.className = 'rfac-global-count'; count.textContent = '0 / 31';
-    titleRow.appendChild(title); titleRow.appendChild(count);
+    titleRow.appendChild(title);
     var track = document.createElement('div'); track.className = 'rfac-global-track';
     var fill = document.createElement('div'); fill.className = 'rfac-global-fill'; track.appendChild(fill);
     var foot = document.createElement('div'); foot.className = 'rfac-global-foot';
