@@ -84,8 +84,8 @@
 
   function arrangeTabs() {
     var container = document.querySelector('.container-location');
-    var tabs = container && container.querySelector('.tabs');
-    var firstPanel = container && container.querySelector('.tabcontent');
+    var tabs = document.querySelector('.tabs');
+    var firstPanel = document.querySelector('.tabcontent');
     if (container && tabs && firstPanel && (firstPanel.compareDocumentPosition(tabs) & Node.DOCUMENT_POSITION_FOLLOWING)) {
       container.insertBefore(tabs, firstPanel);
     }
@@ -123,7 +123,7 @@
   function init() {
     if (initialized || !isLevelPage()) return;
     var container = document.querySelector('.container-location');
-    if (!container || !container.querySelector('.tabcontent') || !container.querySelector('.tabs')) return;
+    if (!container || !document.querySelector('.tabcontent') || !document.querySelector('.tabs')) return;
     initialized = true;
     document.documentElement.classList.add('rf-level-html');
     document.body.classList.add(ROOT_CLASS);
