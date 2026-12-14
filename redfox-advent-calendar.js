@@ -30,6 +30,7 @@
   var snowLayer = null;
   var lastTouchedDay = 0;
   var lastTouchAt = 0;
+  var timeProgress = null;
 
   function isTargetPage() {
     return PATH_RE.test((window.location && window.location.pathname) || '');
@@ -93,6 +94,86 @@
     style.id = STYLE_ID;
     style.textContent = css;
     (document.head || document.documentElement).appendChild(style);
+  }
+
+  function addProgressStyles() {
+    if (document.getElementById('rfac-progress-style')) return;
+    var style = document.createElement('style');
+    style.id = 'rfac-progress-style';
+    style.textContent =
+      '#'+ROOT_ID+' .rfac-global-progress{width:100%;max-width:760px;margin:14px auto 24px;padding:16px 18px;border:1px solid rgba(255,199,91,.42);border-radius:13px;background:radial-gradient(ellipse at 8% 0%,rgba(160,105,38,.19),transparent 48%),linear-gradient(135deg,rgba(17,35,54,.98),rgba(42,25,17,.98));color:#ffe8b0;font:12px/1.45 Arial,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.05);}' +
+      '#'+ROOT_ID+' .rfac-global-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:9px;}' +
+      '#'+ROOT_ID+' .rfac-global-kicker{color:rgba(235,214,177,.7);font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;}' +
+      '#'+ROOT_ID+' .rfac-global-percent{color:#ffe2a1;font-size:21px;font-weight:800;font-variant-numeric:tabular-nums;text-shadow:0 0 12px rgba(255,191,79,.25);}' +
+      '#'+ROOT_ID+' .rfac-global-track,#'+ROOT_ID+' .rfac-time-track{height:11px;padding:2px;border-radius:20px;overflow:hidden;background:rgba(0,0,0,.35);border:1px solid rgba(255,220,157,.19);box-shadow:inset 0 2px 4px rgba(0,0,0,.35);}' +
+      '#'+ROOT_ID+' .rfac-global-fill,#'+ROOT_ID+' .rfac-time-fill{height:100%;width:0;border-radius:20px;background:linear-gradient(90deg,#98601e,#d69b43 58%,#ffe29a);box-shadow:0 0 13px rgba(255,190,67,.48);transition:width .45s ease;}' +
+      '#'+ROOT_ID+' .rfac-global-foot,#'+ROOT_ID+' .rfac-time-caption{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:9px;color:rgba(235,220,190,.66);font-size:10px;}' +
+      '#'+ROOT_ID+' .rfac-global-count{color:#ffe6b4;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;}' +
+      'body.rfac-page .time{width:min(100%,760px)!important;margin:12px auto 10px!important;padding:13px 16px!important;border:1px solid rgba(255,199,91,.42)!important;border-radius:12px!important;background:linear-gradient(135deg,rgba(17,35,54,.98),rgba(42,25,17,.97))!important;color:#ffe8b0!important;box-shadow:0 10px 28px rgba(0,0,0,.28)!important;text-align:left!important;}' +
+      'body.rfac-page .time .wrapper{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;}' +
+      'body.rfac-page .time .level_time,body.rfac-page .time .timer{color:#ffe8b0!important;font:600 14px/1.4 Arial,sans-serif!important;}' +
+      '#'+ROOT_ID+' .rfac-time-progress{margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,214,140,.16);}' +
+      '#'+ROOT_ID+' .rfac-time-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:7px;color:#d7c7a6;font:700 10px/1.3 Arial,sans-serif;letter-spacing:.11em;text-transform:uppercase;}' +
+      '#'+ROOT_ID+' .rfac-time-percent{color:#ffe1a0;font-size:11px;letter-spacing:.03em;}' +
+      '#'+ROOT_ID+' .rfac-time-caption{margin-top:7px;}' +
+      '@media(max-width:520px){body.rfac-page .time{padding:10px 11px!important;}body.rfac-page .time .level_time,body.rfac-page .time .timer{font-size:12px!important;}#'+ROOT_ID+' .rfac-global-progress{margin:10px auto 18px;padding:12px 13px;}#'+ROOT_ID+' .rfac-global-percent{font-size:18px;}#'+ROOT_ID+' .rfac-global-track,#'+ROOT_ID+' .rfac-time-track{height:9px;}#'+ROOT_ID+' .rfac-global-foot,#'+ROOT_ID+' .rfac-time-caption{font-size:9px;}}';
+    (document.head || document.documentElement).appendChild(style);
+  }
+
+  function createTimeProgress() {
+    if (!timePanel || timeProgress) return;
+    timeProgress = document.createElement('div');
+    timeProgress.className = 'rfac-time-progress';
+    var head = document.createElement('div');
+    head.className = 'rfac-time-head';
+    var title = document.createElement('span');
+    title.textContent = 'ОСТАЛОСЬ ВРЕМЕНИ ИГРЫ';
+    var percent = document.createElement('span');
+    percent.className = 'rfac-time-percent';
+    percent.textContent = '—';
+    head.appendChild(title);
+    head.appendChild(percent);
+    var track = document.createElement('div');
+    track.className = 'rfac-time-track';
+    var fill = document.createElement('div');
+    fill.className = 'rfac-time-fill';
+    track.appendChild(fill);
+    var caption = document.createElement('div');
+    caption.className = 'rfac-time-caption';
+    var elapsedText = document.createElement('span');
+    elapsedText.className = 'rfac-time-elapsed';
+    elapsedText.textContent = 'Прошло: —';
+    var totalText = document.createElement('span');
+    totalText.textContent = 'Всего: 126 часов';
+    caption.appendChild(elapsedText);
+    caption.appendChild(totalText);
+    timeProgress.appendChild(head);
+    timeProgress.appendChild(track);
+    timeProgress.appendChild(caption);
+    var wrapper = timePanel.querySelector('.wrapper');
+    if (wrapper && wrapper.parentNode) wrapper.parentNode.insertBefore(timeProgress, wrapper.nextSibling);
+    else timePanel.appendChild(timeProgress);
+  }
+
+  function updateTimeProgress() {
+    if (!timeProgress) return;
+    var remaining = parseRemainingTime();
+    var percentNode = timeProgress.querySelector('.rfac-time-percent');
+    var fill = timeProgress.querySelector('.rfac-time-fill');
+    var elapsedNode = timeProgress.querySelector('.rfac-time-elapsed');
+    if (remaining === null) {
+      percentNode.textContent = 'ожидание таймера';
+      fill.style.width = '0%';
+      elapsedNode.textContent = 'Прошло: —';
+      return;
+    }
+    var ratio = Math.max(0, Math.min(1, remaining / CONFIG.GAME_DURATION_MS));
+    var elapsed = Math.max(0, CONFIG.GAME_DURATION_MS - remaining);
+    percentNode.textContent = Math.round(ratio * 100) + '% осталось';
+    fill.style.width = (ratio * 100) + '%';
+    var hours = Math.floor(elapsed / 3600000);
+    var minutes = Math.floor((elapsed % 3600000) / 60000);
+    elapsedNode.textContent = 'Прошло: ' + hours + ' ч ' + pad(minutes) + ' мин';
   }
 
   function parseRemainingTime() {
@@ -252,7 +333,9 @@
     var count = globalProgress.querySelector('.rfac-global-count');
     var fill = globalProgress.querySelector('.rfac-global-fill');
     var label = globalProgress.querySelector('.rfac-global-percent');
-    if (count) count.textContent = opened + ' из 31 открыто';
+    if (count) count.textContent = opened + ' / 31';
+    var openLabel = globalProgress.querySelector('.rfac-global-open-label');
+    if (openLabel) openLabel.textContent = opened + ' из 31 окошек открыто';
     if (fill) fill.style.width = percent + '%';
     if (label) label.textContent = Math.round(percent) + '%';
   }
@@ -405,9 +488,26 @@
       root.parentNode.insertBefore(timePanel, root.nextSibling);
     }
 
+    createTimeProgress();
+    addProgressStyles();
+
     globalProgress = document.createElement('section');
     globalProgress.className = 'rfac-global-progress';
-    globalProgress.innerHTML = '<div class="rfac-global-head"><span>ПРОГРЕСС КАЛЕНДАРЯ</span><span class="rfac-global-percent">0%</span></div><div class="rfac-global-track"><div class="rfac-global-fill"></div></div><div class="rfac-global-head" style="margin:8px 0 0;font-weight:500"><span class="rfac-global-count">0 из 31 открыто</span><span>RED FOX · ADVENT</span></div>';
+    var globalHead = document.createElement('div'); globalHead.className = 'rfac-global-head';
+    var kicker = document.createElement('span'); kicker.className = 'rfac-global-kicker'; kicker.textContent = 'RED FOX · ADVENT CALENDAR';
+    var percent = document.createElement('span'); percent.className = 'rfac-global-percent'; percent.textContent = '0%';
+    globalHead.appendChild(kicker); globalHead.appendChild(percent);
+    var titleRow = document.createElement('div'); titleRow.className = 'rfac-global-head';
+    var title = document.createElement('strong'); title.textContent = 'ПРОГРЕСС КАЛЕНДАРЯ'; title.style.fontSize = '14px'; title.style.letterSpacing = '.04em';
+    var count = document.createElement('span'); count.className = 'rfac-global-count'; count.textContent = '0 / 31';
+    titleRow.appendChild(title); titleRow.appendChild(count);
+    var track = document.createElement('div'); track.className = 'rfac-global-track';
+    var fill = document.createElement('div'); fill.className = 'rfac-global-fill'; track.appendChild(fill);
+    var foot = document.createElement('div'); foot.className = 'rfac-global-foot';
+    var opened = document.createElement('span'); opened.className = 'rfac-global-open-label'; opened.textContent = '0 из 31 окошек открыто';
+    var footer = document.createElement('span'); footer.textContent = 'НОВОГОДНЯЯ ИГРА';
+    foot.appendChild(opened); foot.appendChild(footer);
+    globalProgress.appendChild(globalHead); globalProgress.appendChild(titleRow); globalProgress.appendChild(track); globalProgress.appendChild(foot);
     if (timePanel && timePanel.parentNode) {
       timePanel.parentNode.insertBefore(globalProgress, timePanel.nextSibling);
     } else {
@@ -442,6 +542,7 @@
       }
     });
     updateGlobalProgress(elapsed);
+    updateTimeProgress();
   }
 
   function init() {
