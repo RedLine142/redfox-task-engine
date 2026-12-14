@@ -138,18 +138,8 @@
     var fill = document.createElement('div');
     fill.className = 'rfac-time-fill';
     track.appendChild(fill);
-    var caption = document.createElement('div');
-    caption.className = 'rfac-time-caption';
-    var elapsedText = document.createElement('span');
-    elapsedText.className = 'rfac-time-elapsed';
-    elapsedText.textContent = 'Прошло: —';
-    var totalText = document.createElement('span');
-    totalText.textContent = 'Всего: 126 часов';
-    caption.appendChild(elapsedText);
-    caption.appendChild(totalText);
     timeProgress.appendChild(head);
     timeProgress.appendChild(track);
-    timeProgress.appendChild(caption);
     var wrapper = timePanel.querySelector('.wrapper');
     if (wrapper && wrapper.parentNode) wrapper.parentNode.insertBefore(timeProgress, wrapper.nextSibling);
     else timePanel.appendChild(timeProgress);
@@ -160,20 +150,14 @@
     var remaining = parseRemainingTime();
     var percentNode = timeProgress.querySelector('.rfac-time-percent');
     var fill = timeProgress.querySelector('.rfac-time-fill');
-    var elapsedNode = timeProgress.querySelector('.rfac-time-elapsed');
     if (remaining === null) {
       percentNode.textContent = 'ожидание таймера';
       fill.style.width = '0%';
-      elapsedNode.textContent = 'Прошло: —';
       return;
     }
     var ratio = Math.max(0, Math.min(1, remaining / CONFIG.GAME_DURATION_MS));
-    var elapsed = Math.max(0, CONFIG.GAME_DURATION_MS - remaining);
     percentNode.textContent = Math.round(ratio * 100) + '% осталось';
     fill.style.width = (ratio * 100) + '%';
-    var hours = Math.floor(elapsed / 3600000);
-    var minutes = Math.floor((elapsed % 3600000) / 60000);
-    elapsedNode.textContent = 'Прошло: ' + hours + ' ч ' + pad(minutes) + ' мин';
   }
 
   function parseRemainingTime() {
