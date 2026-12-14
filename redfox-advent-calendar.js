@@ -10,6 +10,7 @@
     GAME_DURATION_MS: 126 * 60 * 60 * 1000,
     INTERVAL_MS: 2 * 60 * 60 * 1000,
     IMAGE_URL: 'https://kemerovo.redfoxkrsk.ru/static/up/images/snow.png',
+    OPEN_IMAGE_URL: 'https://kemerovo.redfoxkrsk.ru/static/up/images/oko.png',
     LINKS: {
       1: '/play/safari/9115',
       2: '/play/safari/9116',
@@ -45,7 +46,10 @@
       '#'+ROOT_ID+' .rfac-cell:before{content:"";position:absolute;inset:2% 2% 5%;border-radius:13%;border:2px solid transparent;transition:border-color .2s,box-shadow .2s,background .2s;}',
       '#'+ROOT_ID+' .rfac-cell.is-locked:before{background:rgba(5,12,22,.05);}',
       '#'+ROOT_ID+' .rfac-cell.is-open:before{border-color:rgba(255,205,91,.9);background:rgba(255,176,40,.09);box-shadow:inset 0 0 20px rgba(255,188,54,.22),0 0 17px rgba(255,177,49,.55);}',
-      '#'+ROOT_ID+' .rfac-cell.is-open:hover:before{background:rgba(255,196,74,.2);box-shadow:inset 0 0 25px rgba(255,188,54,.3),0 0 24px rgba(255,190,75,.8);}',
+      '#'+ROOT_ID+' .rfac-open-art{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;z-index:3;}',
+      '#'+ROOT_ID+' .rfac-cell.is-open:before{display:none;}',
+      '#'+ROOT_ID+' .rfac-cell.is-open .rfac-open-art{display:block;}',
+      '#'+ROOT_ID+' .rfac-cell.is-open .rfac-timer{display:none;}',
       '#'+ROOT_ID+' .rfac-timer{position:relative;display:block;max-width:94%;margin:0 0 5%;padding:2px 5px;border:1px solid rgba(255,222,145,.7);border-radius:5px;background:rgba(20,10,3,.84);color:#ffe7a2;font:700 clamp(7px,1.35vw,11px)/1.2 Arial,sans-serif;letter-spacing:.02em;text-shadow:0 1px 2px #000;white-space:nowrap;box-shadow:0 1px 5px rgba(0,0,0,.5);}',
       '#'+ROOT_ID+' .rfac-cell.is-open .rfac-timer{background:rgba(116,48,5,.9);color:#fff3c1;border-color:#ffd36c;}',
       '#'+ROOT_ID+' .rfac-cell.is-pending{cursor:default;}',
@@ -179,6 +183,14 @@
       button.setAttribute('aria-label', 'День ' + day);
       button.setAttribute('data-day', String(day));
 
+      var openArt = document.createElement('img');
+      openArt.className = 'rfac-open-art';
+      openArt.src = CONFIG.OPEN_IMAGE_URL;
+      openArt.alt = '';
+      openArt.setAttribute('aria-hidden', 'true');
+      openArt.draggable = false;
+      button.appendChild(openArt);
+
       var timer = document.createElement('span');
       timer.className = 'rfac-timer';
       timer.textContent = '...';
@@ -188,7 +200,7 @@
       })(day));
 
       stage.appendChild(button);
-      cells.push({ day: day, button: button, timer: timer });
+      cells.push({ day: day, button: button, timer: timer, openArt: openArt });
     }
 
     var status = document.createElement('div');
