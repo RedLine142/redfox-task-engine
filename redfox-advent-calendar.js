@@ -26,6 +26,10 @@
   var timePanel = null;
   var progressByPath = Object.create(null);
   var tooltip = null;
+  var globalProgress = null;
+  var snowLayer = null;
+  var lastTouchedDay = 0;
+  var lastTouchAt = 0;
 
   function isTargetPage() {
     return PATH_RE.test((window.location && window.location.pathname) || '');
@@ -46,6 +50,8 @@
       '#'+ROOT_ID+' .rfac-cell{position:absolute;display:flex;align-items:flex-end;justify-content:center;padding:0;border:0;background:transparent;color:#fff;cursor:pointer;z-index:2;border-radius:12%;-webkit-tap-highlight-color:transparent;}',
       '#'+ROOT_ID+' .rfac-cell{transition:filter .18s ease,transform .18s ease;}',
       '#'+ROOT_ID+' .rfac-cell:hover:before,#'+ROOT_ID+' .rfac-cell:focus-visible:before{border-color:rgba(255,224,132,.98);background:rgba(255,190,55,.16);box-shadow:inset 0 0 18px rgba(255,194,65,.28),0 0 20px rgba(255,190,65,.72);}',
+      '#'+ROOT_ID+' .rfac-cell.is-near-open:before{border-color:rgba(255,204,91,.9);background:rgba(255,178,42,.13);box-shadow:inset 0 0 14px rgba(255,188,54,.22),0 0 14px rgba(255,177,49,.55);animation:rfac-near-pulse 1.8s ease-in-out infinite;}',
+      '@keyframes rfac-near-pulse{0%,100%{opacity:.55;filter:brightness(1);}50%{opacity:1;filter:brightness(1.45);}}',
       '#'+ROOT_ID+' .rfac-cell:active{transform:scale(.97);filter:brightness(1.25);}',
       '#'+ROOT_ID+' .rfac-cell:focus-visible{outline:2px solid #fff2a6;outline-offset:2px;}',
       '#'+ROOT_ID+' .rfac-cell.is-open:hover .rfac-open-art,#'+ROOT_ID+' .rfac-cell.is-open:focus-visible .rfac-open-art{filter:brightness(1.16) drop-shadow(0 0 8px rgba(255,204,89,.9));}',
@@ -70,10 +76,18 @@
       '#'+ROOT_ID+' .rfac-cell.is-pending{cursor:default;}',
       '#'+ROOT_ID+' .rfac-cell.rfac-day31{left:39%!important;width:22%!important;}',
       '#'+ROOT_ID+' .rfac-status{margin:12px auto 0;padding:11px 14px;max-width:620px;border:1px solid rgba(255,199,91,.35);border-radius:10px;background:linear-gradient(135deg,rgba(17,35,54,.96),rgba(53,26,13,.94));text-align:center;color:#ffe8b0;font:600 13px/1.5 Arial,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25);}',
+      '#'+ROOT_ID+' .rfac-global-progress{width:100%;max-width:760px;margin:12px auto 20px;padding:13px 15px;border:1px solid rgba(255,199,91,.35);border-radius:11px;background:linear-gradient(135deg,rgba(17,35,54,.97),rgba(42,25,17,.96));color:#ffe8b0;font:12px/1.45 Arial,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.24);}',
+      '#'+ROOT_ID+' .rfac-global-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:9px;font-weight:700;}',
+      '#'+ROOT_ID+' .rfac-global-track{height:9px;border-radius:20px;overflow:hidden;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.12);}',
+      '#'+ROOT_ID+' .rfac-global-fill{height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#9a5a13,#ffd36c);box-shadow:0 0 12px rgba(255,190,67,.48);transition:width .35s ease;}',
+      '.rfac-snow-layer{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;contain:strict;}',
+      '.rfac-snowflake{position:absolute;top:-12px;color:rgba(255,255,255,.75);text-shadow:0 0 7px rgba(210,230,255,.55);font:12px/1 Arial,sans-serif;animation:rfac-snow-fall linear infinite;will-change:transform;}',
+      '@keyframes rfac-snow-fall{to{transform:translate3d(35px,110vh,0) rotate(240deg);}}',
       '#'+ROOT_ID+' .rfac-toast{position:fixed;z-index:99999;left:50%;bottom:22px;transform:translate(-50%,18px);width:min(92vw,420px);padding:13px 16px;border:1px solid rgba(255,211,119,.7);border-radius:10px;background:rgba(20,20,23,.96);color:#fff0c8;text-align:center;font:600 14px/1.45 Arial,sans-serif;box-shadow:0 10px 35px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;}',
       '#'+ROOT_ID+' .rfac-toast.is-visible{opacity:1;transform:translate(-50%,0);}',
-      '@media(max-width:520px){body.rfac-page .container{padding:5px!important;}body.rfac-page .time{margin:8px auto 18px!important;padding:8px!important;font-size:13px;}#'+ROOT_ID+'{width:100%;}#'+ROOT_ID+' .rfac-stage{border-radius:5px;}#'+ROOT_ID+' .rfac-timer{padding:1px 2px;margin-bottom:4%;font-size:clamp(6px,1.65vw,8px);border-radius:3px;}#'+ROOT_ID+' .rfac-cell:before{border-width:1px;}#'+ROOT_ID+' .rfac-status{margin:8px 4px 0;padding:9px;font-size:12px;}}',
-      '@media(prefers-reduced-motion:reduce){#'+ROOT_ID+' *,#'+ROOT_ID+' *:before{transition:none!important;}}'
+      '@media(max-width:520px){body.rfac-page .container{padding:5px!important;}body.rfac-page .time{margin:8px auto 10px!important;padding:8px!important;font-size:13px;}#'+ROOT_ID+'{width:100%;}#'+ROOT_ID+' .rfac-stage{border-radius:5px;}#'+ROOT_ID+' .rfac-timer{padding:1px 2px;margin-bottom:4%;font-size:clamp(6px,1.65vw,8px);border-radius:3px;}#'+ROOT_ID+' .rfac-cell:before{border-width:1px;}#'+ROOT_ID+' .rfac-number{min-width:15px;height:15px;font-size:9px;line-height:13px;}#'+ROOT_ID+' .rfac-status{margin:8px 4px 0;padding:9px;font-size:11px;}#'+ROOT_ID+' .rfac-global-progress{margin:8px auto 14px;padding:10px 11px;}#'+ROOT_ID+' .rfac-tooltip{width:min(250px,calc(100vw - 20px));font-size:12px;}}',
+      '@media(prefers-reduced-motion:reduce){#'+ROOT_ID+' *,#'+ROOT_ID+' *:before,.rfac-snowflake{transition:none!important;animation:none!important;}}',
+      '@media(hover:none){#'+ROOT_ID+' .rfac-cell:hover:before{border-color:transparent;background:transparent;box-shadow:none;}#'+ROOT_ID+' .rfac-cell:active:before{border-color:rgba(255,224,132,.98);background:rgba(255,190,55,.16);box-shadow:inset 0 0 18px rgba(255,194,65,.28),0 0 20px rgba(255,190,65,.72);}}'
     ].join('');
     var style = document.createElement('style');
     style.id = STYLE_ID;
@@ -207,6 +221,42 @@
     tooltip.style.top = Math.max(8, top) + 'px';
   }
 
+  function createSnow() {
+    if (snowLayer || window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    snowLayer = document.createElement('div');
+    snowLayer.className = 'rfac-snow-layer';
+    snowLayer.setAttribute('aria-hidden', 'true');
+    var count = window.matchMedia && window.matchMedia('(max-width: 520px)').matches ? 10 : 18;
+    for (var i = 0; i < count; i++) {
+      var flake = document.createElement('span');
+      flake.className = 'rfac-snowflake';
+      flake.textContent = i % 3 === 0 ? '✧' : '❄';
+      flake.style.left = ((i * 47 + 13) % 100) + '%';
+      flake.style.opacity = String(0.25 + (i % 5) * 0.12);
+      flake.style.fontSize = (7 + (i % 4) * 3) + 'px';
+      flake.style.animationDuration = (13 + (i % 8) * 2) + 's';
+      flake.style.animationDelay = (-((i * 3) % 19)) + 's';
+      snowLayer.appendChild(flake);
+    }
+    document.body.appendChild(snowLayer);
+  }
+
+  function updateGlobalProgress(elapsed) {
+    if (!globalProgress) return;
+    var opened = 0;
+    if (elapsed !== null) {
+      opened = Math.max(0, Math.min(31, Math.floor(elapsed / CONFIG.INTERVAL_MS) + 1));
+      if (elapsed >= 30 * CONFIG.INTERVAL_MS) opened = 31;
+    }
+    var percent = opened / 31 * 100;
+    var count = globalProgress.querySelector('.rfac-global-count');
+    var fill = globalProgress.querySelector('.rfac-global-fill');
+    var label = globalProgress.querySelector('.rfac-global-percent');
+    if (count) count.textContent = opened + ' из 31 открыто';
+    if (fill) fill.style.width = percent + '%';
+    if (label) label.textContent = Math.round(percent) + '%';
+  }
+
   function showToast(message) {
     var toast = document.querySelector('#' + ROOT_ID + ' .rfac-toast');
     if (!toast) return;
@@ -310,9 +360,23 @@
         return function () { showProgressTooltip(number, target); };
       })(day, button));
       button.addEventListener('blur', hideTooltip);
-      button.addEventListener('click', (function (number) {
-        return function () { onCellClick(number); };
-      })(day));
+      button.addEventListener('click', (function (number, target) {
+        return function () {
+          var touchMode = window.matchMedia && window.matchMedia('(hover: none)').matches;
+          if (touchMode) {
+            var now = Date.now();
+            if (lastTouchedDay !== number || now - lastTouchAt > 2500) {
+              lastTouchedDay = number;
+              lastTouchAt = now;
+              showProgressTooltip(number, target);
+              return;
+            }
+            hideTooltip();
+            lastTouchedDay = 0;
+          }
+          onCellClick(number);
+        };
+      })(day, button));
 
       stage.appendChild(button);
       cells.push({ day: day, button: button, timer: timer, openArt: openArt, number: number });
@@ -340,6 +404,15 @@
     if (timePanel && timePanel.parentNode) {
       root.parentNode.insertBefore(timePanel, root.nextSibling);
     }
+
+    globalProgress = document.createElement('section');
+    globalProgress.className = 'rfac-global-progress';
+    globalProgress.innerHTML = '<div class="rfac-global-head"><span>ПРОГРЕСС КАЛЕНДАРЯ</span><span class="rfac-global-percent">0%</span></div><div class="rfac-global-track"><div class="rfac-global-fill"></div></div><div class="rfac-global-head" style="margin:8px 0 0;font-weight:500"><span class="rfac-global-count">0 из 31 открыто</span><span>RED FOX · ADVENT</span></div>';
+    if (timePanel && timePanel.parentNode) {
+      timePanel.parentNode.insertBefore(globalProgress, timePanel.nextSibling);
+    } else {
+      root.parentNode.insertBefore(globalProgress, root.nextSibling);
+    }
   }
 
   function renderAll() {
@@ -347,7 +420,7 @@
     var elapsed = getElapsedTime();
 
     cells.forEach(function (cell) {
-      cell.button.classList.remove('is-open', 'is-locked', 'is-pending');
+      cell.button.classList.remove('is-open', 'is-locked', 'is-pending', 'is-near-open');
       if (elapsed === null) {
         cell.button.classList.add('is-pending');
         cell.timer.textContent = 'ТАЙМЕР...';
@@ -363,15 +436,18 @@
         cell.button.setAttribute('aria-label', 'День ' + cell.day + ': открыто');
       } else {
         cell.button.classList.add('is-locked');
+        if (remaining <= 5 * 60 * 1000) cell.button.classList.add('is-near-open');
         cell.timer.textContent = formatRemaining(remaining);
         cell.button.setAttribute('aria-label', 'День ' + cell.day + ': откроется через ' + formatRemaining(remaining));
       }
     });
+    updateGlobalProgress(elapsed);
   }
 
   function init() {
     if (!document.body || !isTargetPage() || document.getElementById(ROOT_ID)) return;
     addStyles();
+    createSnow();
     document.documentElement.classList.add('rfac-page');
     document.body.classList.add('rfac-page');
     buildProgressIndex();
