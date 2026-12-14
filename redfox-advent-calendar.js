@@ -38,7 +38,7 @@
       'html.rfac-page,body.rfac-page{min-height:100%;background:#071526!important;}',
       'body.rfac-page{overflow-x:hidden;color:#f8e8c6;}',
       'body.rfac-page .container{width:100%!important;max-width:none!important;box-sizing:border-box;padding:12px!important;margin:0 auto!important;}',
-      'body.rfac-page .container>.team_name,body.rfac-page .container>h1,body.rfac-page .container>.item,body.rfac-page .container>.time,body.rfac-page .container>.locations{display:none!important;}',
+      'body.rfac-page .container>.team_name,body.rfac-page .container>h1,body.rfac-page .container>.item,body.rfac-page .time,body.rfac-page .locations{display:none!important;}',
       '#'+ROOT_ID+'{width:min(100%,760px);margin:0 auto 28px;position:relative;color:#fff4d8;font-family:Georgia,"Times New Roman",serif;}',
       '#'+ROOT_ID+' *{box-sizing:border-box;}',
       '#'+ROOT_ID+' .rfac-stage{position:relative;width:100%;overflow:hidden;border-radius:12px;box-shadow:0 18px 55px rgba(0,0,0,.55),0 0 35px rgba(255,176,46,.13);background:#10233a;}',
