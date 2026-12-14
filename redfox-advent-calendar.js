@@ -77,10 +77,10 @@
       '#'+ROOT_ID+' .rfac-cell.is-pending{cursor:default;}',
       '#'+ROOT_ID+' .rfac-cell.rfac-day31{left:39%!important;width:22%!important;}',
       '#'+ROOT_ID+' .rfac-status{margin:12px auto 0;padding:11px 14px;max-width:620px;border:1px solid rgba(255,199,91,.35);border-radius:10px;background:linear-gradient(135deg,rgba(17,35,54,.96),rgba(53,26,13,.94));text-align:center;color:#ffe8b0;font:600 13px/1.5 Arial,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25);}',
-      '#'+ROOT_ID+' .rfac-global-progress{width:100%;max-width:760px;margin:12px auto 20px;padding:13px 15px;border:1px solid rgba(255,199,91,.35);border-radius:11px;background:linear-gradient(135deg,rgba(17,35,54,.97),rgba(42,25,17,.96));color:#ffe8b0;font:12px/1.45 Arial,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.24);}',
-      '#'+ROOT_ID+' .rfac-global-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:9px;font-weight:700;}',
-      '#'+ROOT_ID+' .rfac-global-track{height:9px;border-radius:20px;overflow:hidden;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.12);}',
-      '#'+ROOT_ID+' .rfac-global-fill{height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#9a5a13,#ffd36c);box-shadow:0 0 12px rgba(255,190,67,.48);transition:width .35s ease;}',
+      'body.rfac-page .rfac-global-progress{width:100%;max-width:760px;margin:12px auto 20px;padding:13px 15px;border:1px solid rgba(255,199,91,.35);border-radius:11px;background:linear-gradient(135deg,rgba(17,35,54,.97),rgba(42,25,17,.96));color:#ffe8b0;font:12px/1.45 Arial,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.24);}',
+      'body.rfac-page .rfac-global-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:9px;font-weight:700;}',
+      'body.rfac-page .rfac-global-track{height:9px;border-radius:20px;overflow:hidden;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.12);}',
+      'body.rfac-page .rfac-global-fill{height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#9a5a13,#ffd36c);box-shadow:0 0 12px rgba(255,190,67,.48);transition:width .35s ease;}',
       '.rfac-snow-layer{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;contain:strict;}',
       '.rfac-snowflake{position:absolute;top:-12px;color:rgba(255,255,255,.75);text-shadow:0 0 7px rgba(210,230,255,.55);font:12px/1 Arial,sans-serif;animation:rfac-snow-fall linear infinite;will-change:transform;}',
       '@keyframes rfac-snow-fall{to{transform:translate3d(35px,110vh,0) rotate(240deg);}}',
@@ -101,21 +101,21 @@
     var style = document.createElement('style');
     style.id = 'rfac-progress-style';
     style.textContent =
-      '#'+ROOT_ID+' .rfac-global-progress{width:100%;max-width:760px;margin:14px auto 24px;padding:16px 18px;border:1px solid rgba(255,199,91,.42);border-radius:13px;background:radial-gradient(ellipse at 8% 0%,rgba(160,105,38,.19),transparent 48%),linear-gradient(135deg,rgba(17,35,54,.98),rgba(42,25,17,.98));color:#ffe8b0;font:12px/1.45 Arial,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.05);}' +
-      '#'+ROOT_ID+' .rfac-global-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:9px;}' +
-      '#'+ROOT_ID+' .rfac-global-kicker{color:rgba(235,214,177,.7);font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;}' +
-      '#'+ROOT_ID+' .rfac-global-percent{color:#ffe2a1;font-size:21px;font-weight:800;font-variant-numeric:tabular-nums;text-shadow:0 0 12px rgba(255,191,79,.25);}' +
-      '#'+ROOT_ID+' .rfac-global-track,#'+ROOT_ID+' .rfac-time-track{height:11px;padding:2px;border-radius:20px;overflow:hidden;background:rgba(0,0,0,.35);border:1px solid rgba(255,220,157,.19);box-shadow:inset 0 2px 4px rgba(0,0,0,.35);}' +
-      '#'+ROOT_ID+' .rfac-global-fill,#'+ROOT_ID+' .rfac-time-fill{height:100%;width:0;border-radius:20px;background:linear-gradient(90deg,#98601e,#d69b43 58%,#ffe29a);box-shadow:0 0 13px rgba(255,190,67,.48);transition:width .45s ease;}' +
-      '#'+ROOT_ID+' .rfac-global-foot,#'+ROOT_ID+' .rfac-time-caption{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:9px;color:rgba(235,220,190,.66);font-size:10px;}' +
-      '#'+ROOT_ID+' .rfac-global-count{color:#ffe6b4;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;}' +
+      'body.rfac-page .rfac-global-progress{width:100%;max-width:760px;margin:14px auto 24px;padding:16px 18px;border:1px solid rgba(255,199,91,.42);border-radius:13px;background:radial-gradient(ellipse at 8% 0%,rgba(160,105,38,.19),transparent 48%),linear-gradient(135deg,rgba(17,35,54,.98),rgba(42,25,17,.98));color:#ffe8b0;font:12px/1.45 Arial,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.05);}' +
+      'body.rfac-page .rfac-global-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:9px;}' +
+      'body.rfac-page .rfac-global-kicker{color:rgba(235,214,177,.7);font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;}' +
+      'body.rfac-page .rfac-global-percent{color:#ffe2a1;font-size:21px;font-weight:800;font-variant-numeric:tabular-nums;text-shadow:0 0 12px rgba(255,191,79,.25);}' +
+      'body.rfac-page .rfac-global-track,#'+ROOT_ID+' .rfac-time-track{height:11px;padding:2px;border-radius:20px;overflow:hidden;background:rgba(0,0,0,.35);border:1px solid rgba(255,220,157,.19);box-shadow:inset 0 2px 4px rgba(0,0,0,.35);}' +
+      'body.rfac-page .rfac-global-fill,#'+ROOT_ID+' .rfac-time-fill{height:100%;width:0;border-radius:20px;background:linear-gradient(90deg,#98601e,#d69b43 58%,#ffe29a);box-shadow:0 0 13px rgba(255,190,67,.48);transition:width .45s ease;}' +
+      'body.rfac-page .rfac-global-foot,#'+ROOT_ID+' .rfac-time-caption{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:9px;color:rgba(235,220,190,.66);font-size:10px;}' +
+      'body.rfac-page .rfac-global-count{color:#ffe6b4;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;}' +
       'body.rfac-page .time{width:min(100%,760px)!important;margin:12px auto 10px!important;padding:13px 16px!important;border:1px solid rgba(255,199,91,.42)!important;border-radius:12px!important;background:linear-gradient(135deg,rgba(17,35,54,.98),rgba(42,25,17,.97))!important;color:#ffe8b0!important;box-shadow:0 10px 28px rgba(0,0,0,.28)!important;text-align:left!important;}' +
       'body.rfac-page .time .wrapper{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;}' +
       'body.rfac-page .time .level_time,body.rfac-page .time .timer{color:#ffe8b0!important;font:600 14px/1.4 Arial,sans-serif!important;}' +
-      '#'+ROOT_ID+' .rfac-time-progress{margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,214,140,.16);}' +
-      '#'+ROOT_ID+' .rfac-time-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:7px;color:#d7c7a6;font:700 10px/1.3 Arial,sans-serif;letter-spacing:.11em;text-transform:uppercase;}' +
-      '#'+ROOT_ID+' .rfac-time-percent{color:#ffe1a0;font-size:11px;letter-spacing:.03em;}' +
-      '#'+ROOT_ID+' .rfac-time-caption{margin-top:7px;}' +
+      'body.rfac-page .rfac-time-progress{display:block;width:100%;clear:both;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,214,140,.16);}' +
+      'body.rfac-page .rfac-time-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:7px;color:#d7c7a6;font:700 10px/1.3 Arial,sans-serif;letter-spacing:.11em;text-transform:uppercase;}' +
+      'body.rfac-page .rfac-time-percent{color:#ffe1a0;font-size:11px;letter-spacing:.03em;}' +
+      'body.rfac-page .rfac-time-caption{margin-top:7px;}' +
       '@media(max-width:520px){body.rfac-page .time{padding:10px 11px!important;}body.rfac-page .time .level_time,body.rfac-page .time .timer{font-size:12px!important;}#'+ROOT_ID+' .rfac-global-progress{margin:10px auto 18px;padding:12px 13px;}#'+ROOT_ID+' .rfac-global-percent{font-size:18px;}#'+ROOT_ID+' .rfac-global-track,#'+ROOT_ID+' .rfac-time-track{height:9px;}#'+ROOT_ID+' .rfac-global-foot,#'+ROOT_ID+' .rfac-time-caption{font-size:9px;}}';
     (document.head || document.documentElement).appendChild(style);
   }
