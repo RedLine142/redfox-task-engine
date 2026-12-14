@@ -24,6 +24,8 @@
   var STYLE_ID = 'rf-advent-calendar-style';
   var cells = [];
   var timePanel = null;
+  var progressByPath = Object.create(null);
+  var tooltip = null;
 
   function isTargetPage() {
     return PATH_RE.test((window.location && window.location.pathname) || '');
@@ -42,7 +44,11 @@
       '#'+ROOT_ID+' .rfac-stage{position:relative;width:100%;overflow:hidden;border-radius:12px;box-shadow:0 18px 55px rgba(0,0,0,.55),0 0 35px rgba(255,176,46,.13);background:#10233a;}',
       '#'+ROOT_ID+' .rfac-art{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none;}',
       '#'+ROOT_ID+' .rfac-cell{position:absolute;display:flex;align-items:flex-end;justify-content:center;padding:0;border:0;background:transparent;color:#fff;cursor:pointer;z-index:2;border-radius:12%;-webkit-tap-highlight-color:transparent;}',
-      '#'+ROOT_ID+' .rfac-cell:focus-visible{outline:3px solid #fff2a6;outline-offset:2px;}',
+      '#'+ROOT_ID+' .rfac-cell{transition:filter .18s ease,transform .18s ease;}',
+      '#'+ROOT_ID+' .rfac-cell:hover:before,#'+ROOT_ID+' .rfac-cell:focus-visible:before{border-color:rgba(255,224,132,.98);background:rgba(255,190,55,.16);box-shadow:inset 0 0 18px rgba(255,194,65,.28),0 0 20px rgba(255,190,65,.72);}',
+      '#'+ROOT_ID+' .rfac-cell:active{transform:scale(.97);filter:brightness(1.25);}',
+      '#'+ROOT_ID+' .rfac-cell:focus-visible{outline:2px solid #fff2a6;outline-offset:2px;}',
+      '#'+ROOT_ID+' .rfac-cell.is-open:hover .rfac-open-art,#'+ROOT_ID+' .rfac-cell.is-open:focus-visible .rfac-open-art{filter:brightness(1.16) drop-shadow(0 0 8px rgba(255,204,89,.9));}',
       '#'+ROOT_ID+' .rfac-cell:before{content:"";position:absolute;inset:2% 2% 5%;border-radius:13%;border:2px solid transparent;transition:border-color .2s,box-shadow .2s,background .2s;}',
       '#'+ROOT_ID+' .rfac-cell.is-locked:before{background:rgba(5,12,22,.05);}',
       '#'+ROOT_ID+' .rfac-cell.is-open:before{border-color:rgba(255,205,91,.9);background:rgba(255,176,40,.09);box-shadow:inset 0 0 20px rgba(255,188,54,.22),0 0 17px rgba(255,177,49,.55);}',
@@ -50,6 +56,15 @@
       '#'+ROOT_ID+' .rfac-cell.is-open:before{display:none;}',
       '#'+ROOT_ID+' .rfac-cell.is-open .rfac-open-art{display:block;}',
       '#'+ROOT_ID+' .rfac-cell.is-open .rfac-timer{display:none;}',
+      '#'+ROOT_ID+' .rfac-number{display:none;position:absolute;z-index:5;top:3%;left:50%;transform:translateX(-50%);min-width:17px;height:17px;padding:0 4px;border:1px solid rgba(255,232,169,.95);border-radius:50%;background:rgba(31,16,5,.88);color:#fff0bd;font:800 10px/15px Arial,sans-serif;text-align:center;text-shadow:0 1px 2px #000;box-shadow:0 0 9px rgba(255,190,67,.7);pointer-events:none;}',
+      '#'+ROOT_ID+' .rfac-cell.is-open .rfac-number{display:block;}',
+      '#'+ROOT_ID+' .rfac-tooltip{position:fixed;z-index:100000;display:none;width:min(270px,calc(100vw - 24px));padding:12px 14px;border:1px solid rgba(255,211,119,.72);border-radius:9px;background:rgba(13,23,34,.97);color:#fff0c8;box-shadow:0 12px 32px rgba(0,0,0,.58),0 0 18px rgba(255,183,58,.16);font:12px/1.45 Arial,sans-serif;pointer-events:none;}',
+      '#'+ROOT_ID+' .rfac-tooltip.is-visible{display:block;}',
+      '#'+ROOT_ID+' .rfac-tooltip-title{margin:0 0 7px;color:#ffe4a0;font-size:13px;font-weight:800;}',
+      '#'+ROOT_ID+' .rfac-tooltip-count{margin:0 0 7px;color:#e8e1d3;font-variant-numeric:tabular-nums;}',
+      '#'+ROOT_ID+' .rfac-tooltip-track{height:7px;overflow:hidden;border:1px solid rgba(255,255,255,.12);border-radius:20px;background:#080e15;}',
+      '#'+ROOT_ID+' .rfac-tooltip-fill{height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#9a5a13,#ffd36c);box-shadow:0 0 10px rgba(255,190,67,.45);}',
+      '#'+ROOT_ID+' .rfac-tooltip-empty{color:#c6b99f;font-size:11px;}'
       '#'+ROOT_ID+' .rfac-timer{position:relative;display:block;max-width:94%;margin:0 0 5%;padding:2px 5px;border:1px solid rgba(255,222,145,.7);border-radius:5px;background:rgba(20,10,3,.84);color:#ffe7a2;font:700 clamp(7px,1.35vw,11px)/1.2 Arial,sans-serif;letter-spacing:.02em;text-shadow:0 1px 2px #000;white-space:nowrap;box-shadow:0 1px 5px rgba(0,0,0,.5);}',
       '#'+ROOT_ID+' .rfac-cell.is-open .rfac-timer{background:rgba(116,48,5,.9);color:#fff3c1;border-color:#ffd36c;}',
       '#'+ROOT_ID+' .rfac-cell.is-pending{cursor:default;}',
@@ -104,6 +119,92 @@
     var secs = total % 60;
     if (days > 0) return days + 'д ' + pad(hours) + ':' + pad(mins) + ':' + pad(secs);
     return pad(hours) + ':' + pad(mins) + ':' + pad(secs);
+  }
+
+  function buildProgressIndex() {
+    progressByPath = Object.create(null);
+    var items = document.querySelectorAll('.item a[href]');
+    Array.prototype.forEach.call(items, function (link) {
+      var path;
+      try { path = new URL(link.href, window.location.href).pathname.replace(/\/+$/, ''); }
+      catch (e) { return; }
+      var titleNode = link.querySelector('strong');
+      var countNode = link.querySelector('div:not(.progress)');
+      var bar = link.querySelector('.progress-bar');
+      var widthText = bar ? (bar.style.width || '') : '';
+      var percent = parseFloat(widthText);
+      if (!isFinite(percent) && bar) {
+        var computed = window.getComputedStyle(bar).width;
+        var track = bar.parentElement ? window.getComputedStyle(bar.parentElement).width : '';
+        percent = parseFloat(track) > 0 ? (parseFloat(computed) / parseFloat(track)) * 100 : 0;
+      }
+      progressByPath[path] = {
+        title: titleNode ? titleNode.textContent.trim() : ('Уровень ' + path.split('/').pop()),
+        count: countNode ? countNode.textContent.replace(/\s+/g, ' ').trim() : '',
+        percent: Math.max(0, Math.min(100, isFinite(percent) ? percent : 0))
+      };
+    });
+  }
+
+  function progressForDay(day) {
+    var href = CONFIG.LINKS[day];
+    if (!href) return null;
+    var path;
+    try { path = new URL(href, window.location.origin).pathname.replace(/\/+$/, ''); }
+    catch (e) { return null; }
+    return progressByPath[path] || null;
+  }
+
+  function hideTooltip() {
+    if (tooltip) tooltip.classList.remove('is-visible');
+  }
+
+  function showProgressTooltip(day, button) {
+    if (!tooltip || !button) return;
+    var info = progressForDay(day);
+    tooltip.textContent = '';
+    if (!info) {
+      var empty = document.createElement('div');
+      empty.className = 'rfac-tooltip-empty';
+      empty.textContent = 'Данные о прогрессе этого уровня не найдены.';
+      tooltip.appendChild(empty);
+    } else {
+      var title = document.createElement('div');
+      title.className = 'rfac-tooltip-title';
+      title.textContent = info.title;
+      tooltip.appendChild(title);
+
+      if (info.count) {
+        var count = document.createElement('div');
+        count.className = 'rfac-tooltip-count';
+        count.textContent = info.count;
+        tooltip.appendChild(count);
+      }
+
+      var track = document.createElement('div');
+      track.className = 'rfac-tooltip-track';
+      var fill = document.createElement('div');
+      fill.className = 'rfac-tooltip-fill';
+      fill.style.width = info.percent + '%';
+      track.appendChild(fill);
+      tooltip.appendChild(track);
+
+      var percentLabel = document.createElement('div');
+      percentLabel.className = 'rfac-tooltip-count';
+      percentLabel.style.marginTop = '5px';
+      percentLabel.textContent = Math.round(info.percent) + '% выполнено';
+      tooltip.appendChild(percentLabel);
+    }
+
+    tooltip.classList.add('is-visible');
+    var rect = button.getBoundingClientRect();
+    var tipRect = tooltip.getBoundingClientRect();
+    var left = rect.left + rect.width / 2 - tipRect.width / 2;
+    left = Math.max(12, Math.min(window.innerWidth - tipRect.width - 12, left));
+    var top = rect.top - tipRect.height - 10;
+    if (top < 8) top = Math.min(window.innerHeight - tipRect.height - 8, rect.bottom + 10);
+    tooltip.style.left = left + 'px';
+    tooltip.style.top = Math.max(8, top) + 'px';
   }
 
   function showToast(message) {
@@ -191,16 +292,30 @@
       openArt.draggable = false;
       button.appendChild(openArt);
 
+      var number = document.createElement('span');
+      number.className = 'rfac-number';
+      number.textContent = String(day);
+      number.setAttribute('aria-hidden', 'true');
+      button.appendChild(number);
+
       var timer = document.createElement('span');
       timer.className = 'rfac-timer';
       timer.textContent = '...';
       button.appendChild(timer);
+      button.addEventListener('mouseenter', (function (number, target) {
+        return function () { showProgressTooltip(number, target); };
+      })(day, button));
+      button.addEventListener('mouseleave', hideTooltip);
+      button.addEventListener('focus', (function (number, target) {
+        return function () { showProgressTooltip(number, target); };
+      })(day, button));
+      button.addEventListener('blur', hideTooltip);
       button.addEventListener('click', (function (number) {
         return function () { onCellClick(number); };
       })(day));
 
       stage.appendChild(button);
-      cells.push({ day: day, button: button, timer: timer, openArt: openArt });
+      cells.push({ day: day, button: button, timer: timer, openArt: openArt, number: number });
     }
 
     var status = document.createElement('div');
@@ -212,9 +327,13 @@
     toast.setAttribute('role', 'status');
     toast.setAttribute('aria-live', 'polite');
 
+    tooltip = document.createElement('div');
+    tooltip.className = 'rfac-tooltip';
+    tooltip.setAttribute('role', 'status');
     root.appendChild(stage);
     root.appendChild(status);
     root.appendChild(toast);
+    root.appendChild(tooltip);
     container.insertBefore(root, container.firstChild);
 
     // Keep the engine's original clock and countdown immediately below the calendar.
@@ -255,6 +374,7 @@
     addStyles();
     document.documentElement.classList.add('rfac-page');
     document.body.classList.add('rfac-page');
+    buildProgressIndex();
     createCalendar();
     renderAll();
     window.setInterval(renderAll, 1000);
