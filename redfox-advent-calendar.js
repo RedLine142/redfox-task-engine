@@ -37,7 +37,7 @@
       'html.rfac-page,body.rfac-page{min-height:100%;background:#071526!important;}',
       'body.rfac-page{overflow-x:hidden;color:#f8e8c6;}',
       'body.rfac-page .container{width:100%!important;max-width:none!important;box-sizing:border-box;padding:12px!important;margin:0 auto!important;}',
-      'body.rfac-page .container>.team_name,body.rfac-page .container>h1,body.rfac-page .container>.item,body.rfac-page .locations{display:none!important;}',
+      'body.rfac-page .container>.team_name,body.rfac-page .container>h1,body.rfac-page .container .item,body.rfac-page .container .locations{display:none!important;}',
       'body.rfac-page .time{display:block!important;position:relative!important;inset:auto!important;float:none!important;width:min(100%,760px)!important;margin:12px auto 24px!important;padding:10px 14px!important;box-sizing:border-box!important;border:1px solid rgba(255,199,91,.35)!important;border-radius:10px!important;background:rgba(17,35,54,.96)!important;color:#ffe8b0!important;text-align:center!important;z-index:1;}',
       '#'+ROOT_ID+'{width:min(100%,760px);margin:0 auto;position:relative;color:#fff4d8;font-family:Georgia,"Times New Roman",serif;}',
       '#'+ROOT_ID+' *{box-sizing:border-box;}',
@@ -64,7 +64,7 @@
       '#'+ROOT_ID+' .rfac-tooltip-count{margin:0 0 7px;color:#e8e1d3;font-variant-numeric:tabular-nums;}',
       '#'+ROOT_ID+' .rfac-tooltip-track{height:7px;overflow:hidden;border:1px solid rgba(255,255,255,.12);border-radius:20px;background:#080e15;}',
       '#'+ROOT_ID+' .rfac-tooltip-fill{height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#9a5a13,#ffd36c);box-shadow:0 0 10px rgba(255,190,67,.45);}',
-      '#'+ROOT_ID+' .rfac-tooltip-empty{color:#c6b99f;font-size:11px;}'
+      '#'+ROOT_ID+' .rfac-tooltip-empty{color:#c6b99f;font-size:11px;}',
       '#'+ROOT_ID+' .rfac-timer{position:relative;display:block;max-width:94%;margin:0 0 5%;padding:2px 5px;border:1px solid rgba(255,222,145,.7);border-radius:5px;background:rgba(20,10,3,.84);color:#ffe7a2;font:700 clamp(7px,1.35vw,11px)/1.2 Arial,sans-serif;letter-spacing:.02em;text-shadow:0 1px 2px #000;white-space:nowrap;box-shadow:0 1px 5px rgba(0,0,0,.5);}',
       '#'+ROOT_ID+' .rfac-cell.is-open .rfac-timer{background:rgba(116,48,5,.9);color:#fff3c1;border-color:#ffd36c;}',
       '#'+ROOT_ID+' .rfac-cell.is-pending{cursor:default;}',
