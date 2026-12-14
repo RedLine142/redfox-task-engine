@@ -27,6 +27,7 @@
   var progressByPath = Object.create(null);
   var tooltip = null;
   var globalProgress = null;
+  var timeProgress = null;
   var snowLayer = null;
   var lastTouchedDay = 0;
   var lastTouchAt = 0;
@@ -42,7 +43,15 @@
       'body.rfac-page{overflow-x:hidden;color:#f8e8c6;}',
       'body.rfac-page .container{width:100%!important;max-width:none!important;box-sizing:border-box;padding:12px!important;margin:0 auto!important;}',
       'body.rfac-page .container>.team_name,body.rfac-page .container>h1,body.rfac-page .container .item,body.rfac-page .container .locations{display:none!important;}',
-      'body.rfac-page .time{display:block!important;position:relative!important;inset:auto!important;float:none!important;width:min(100%,760px)!important;margin:12px auto 24px!important;padding:10px 14px!important;box-sizing:border-box!important;border:1px solid rgba(255,199,91,.35)!important;border-radius:10px!important;background:rgba(17,35,54,.96)!important;color:#ffe8b0!important;text-align:center!important;z-index:1;}',
+      'body.rfac-page .time{display:block!important;position:relative!important;inset:auto!important;float:none!important;width:min(100%,760px)!important;margin:12px auto 14px!important;padding:12px 16px!important;box-sizing:border-box!important;border:1px solid rgba(255,199,91,.42)!important;border-radius:12px!important;background:linear-gradient(135deg,rgba(17,35,54,.98),rgba(42,25,17,.97))!important;color:#ffe8b0!important;text-align:left!important;z-index:1!important;box-shadow:0 10px 28px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.04)!important;}',
+      'body.rfac-page .time .wrapper{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}',
+      'body.rfac-page .time .level_time,body.rfac-page .time .timer{color:#ffe8b0!important;font:600 14px/1.4 Arial,sans-serif!important;}',
+      '#'+ROOT_ID+' .rfac-time-progress{margin-top:11px;padding-top:10px;border-top:1px solid rgba(255,214,140,.16);}',
+      '#'+ROOT_ID+' .rfac-time-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:7px;color:#d7c7a6;font:700 10px/1.3 Arial,sans-serif;letter-spacing:.11em;text-transform:uppercase;}',
+      '#'+ROOT_ID+' .rfac-time-percent{color:#ffe1a0;font-size:11px;letter-spacing:.03em;}',
+      '#'+ROOT_ID+' .rfac-time-track{height:7px;overflow:hidden;border:1px solid rgba(255,255,255,.1);border-radius:20px;background:rgba(0,0,0,.32);}',
+      '#'+ROOT_ID+' .rfac-time-fill{height:100%;width:100%;border-radius:inherit;background:linear-gradient(90deg,#f3d48b,#c78a35);box-shadow:0 0 11px rgba(255,193,85,.42);transition:width .5s linear;}',
+      '#'+ROOT_ID+' .rfac-time-caption{display:flex;justify-content:space-between;gap:8px;margin-top:6px;color:rgba(235,220,190,.58);font:10px/1.3 Arial,sans-serif;}',
       '#'+ROOT_ID+'{width:min(100%,760px);margin:0 auto;position:relative;color:#fff4d8;font-family:Georgia,"Times New Roman",serif;}',
       '#'+ROOT_ID+' *{box-sizing:border-box;}',
       '#'+ROOT_ID+' .rfac-stage{position:relative;width:100%;overflow:hidden;border-radius:12px;box-shadow:0 18px 55px rgba(0,0,0,.55),0 0 35px rgba(255,176,46,.13);background:#10233a;}',
@@ -76,17 +85,22 @@
       '#'+ROOT_ID+' .rfac-cell.is-pending{cursor:default;}',
       '#'+ROOT_ID+' .rfac-cell.rfac-day31{left:39%!important;width:22%!important;}',
       '#'+ROOT_ID+' .rfac-status{margin:12px auto 0;padding:11px 14px;max-width:620px;border:1px solid rgba(255,199,91,.35);border-radius:10px;background:linear-gradient(135deg,rgba(17,35,54,.96),rgba(53,26,13,.94));text-align:center;color:#ffe8b0;font:600 13px/1.5 Arial,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25);}',
-      '#'+ROOT_ID+' .rfac-global-progress{width:100%;max-width:760px;margin:12px auto 20px;padding:13px 15px;border:1px solid rgba(255,199,91,.35);border-radius:11px;background:linear-gradient(135deg,rgba(17,35,54,.97),rgba(42,25,17,.96));color:#ffe8b0;font:12px/1.45 Arial,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.24);}',
-      '#'+ROOT_ID+' .rfac-global-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:9px;font-weight:700;}',
-      '#'+ROOT_ID+' .rfac-global-track{height:9px;border-radius:20px;overflow:hidden;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.12);}',
-      '#'+ROOT_ID+' .rfac-global-fill{height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#9a5a13,#ffd36c);box-shadow:0 0 12px rgba(255,190,67,.48);transition:width .35s ease;}',
+      '#'+ROOT_ID+' .rfac-global-progress{width:100%;max-width:760px;margin:14px auto 24px;padding:16px 18px;border:1px solid rgba(255,199,91,.42);border-radius:13px;background:radial-gradient(ellipse at 8% 0%,rgba(160,105,38,.19),transparent 48%),linear-gradient(135deg,rgba(17,35,54,.98),rgba(42,25,17,.98));color:#ffe8b0;font:12px/1.45 Arial,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.05);}',
+      '#'+ROOT_ID+' .rfac-global-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;}',
+      '#'+ROOT_ID+' .rfac-global-kicker{color:rgba(235,214,177,.7);font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;}',
+      '#'+ROOT_ID+' .rfac-global-percent{color:#ffe2a1;font-size:21px;font-weight:800;font-variant-numeric:tabular-nums;text-shadow:0 0 12px rgba(255,191,79,.25);}',
+      '#'+ROOT_ID+' .rfac-global-track{height:12px;padding:2px;border-radius:20px;overflow:hidden;background:rgba(0,0,0,.35);border:1px solid rgba(255,220,157,.19);box-shadow:inset 0 2px 4px rgba(0,0,0,.35);}',
+      '#'+ROOT_ID+' .rfac-global-fill{height:100%;width:0;border-radius:20px;background:linear-gradient(90deg,#98601e,#d69b43 58%,#ffe29a);box-shadow:0 0 13px rgba(255,190,67,.55);transition:width .45s ease;}',
+      '#'+ROOT_ID+' .rfac-global-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;color:rgba(235,220,190,.66);font-size:10px;}',
+      '#'+ROOT_ID+' .rfac-global-count{color:#ffe6b4;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;}',
       '.rfac-snow-layer{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;contain:strict;}',
       '.rfac-snowflake{position:absolute;top:-12px;color:rgba(255,255,255,.75);text-shadow:0 0 7px rgba(210,230,255,.55);font:12px/1 Arial,sans-serif;animation:rfac-snow-fall linear infinite;will-change:transform;}',
       '@keyframes rfac-snow-fall{to{transform:translate3d(35px,110vh,0) rotate(240deg);}}',
       '#'+ROOT_ID+' .rfac-toast{position:fixed;z-index:99999;left:50%;bottom:22px;transform:translate(-50%,18px);width:min(92vw,420px);padding:13px 16px;border:1px solid rgba(255,211,119,.7);border-radius:10px;background:rgba(20,20,23,.96);color:#fff0c8;text-align:center;font:600 14px/1.45 Arial,sans-serif;box-shadow:0 10px 35px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;}',
       '#'+ROOT_ID+' .rfac-toast.is-visible{opacity:1;transform:translate(-50%,0);}',
-      '@media(max-width:520px){body.rfac-page .container{padding:5px!important;}body.rfac-page .time{margin:8px auto 10px!important;padding:8px!important;font-size:13px;}#'+ROOT_ID+'{width:100%;}#'+ROOT_ID+' .rfac-stage{border-radius:5px;}#'+ROOT_ID+' .rfac-timer{padding:1px 2px;margin-bottom:4%;font-size:clamp(6px,1.65vw,8px);border-radius:3px;}#'+ROOT_ID+' .rfac-cell:before{border-width:1px;}#'+ROOT_ID+' .rfac-number{min-width:15px;height:15px;font-size:9px;line-height:13px;}#'+ROOT_ID+' .rfac-status{margin:8px 4px 0;padding:9px;font-size:11px;}#'+ROOT_ID+' .rfac-global-progress{margin:8px auto 14px;padding:10px 11px;}#'+ROOT_ID+' .rfac-tooltip{width:min(250px,calc(100vw - 20px));font-size:12px;}}',
-      '@media(prefers-reduced-motion:reduce){#'+ROOT_ID+' *,#'+ROOT_ID+' *:before,.rfac-snowflake{transition:none!important;animation:none!important;}}',
+      '@media(max-width:520px){body.rfac-page .container{padding:5px!important;}body.rfac-page .time{margin:8px auto 10px!important;padding:10px 11px!important;}body.rfac-page .time .wrapper{gap:5px;}body.rfac-page .time .level_time,body.rfac-page .time .timer{font-size:12px!important;}#'+ROOT_ID+' .rfac-time-head{font-size:9px;}#'+ROOT_ID+' .rfac-time-caption{font-size:9px;}#'+ROOT_ID+'{width:100%;}#'+ROOT_ID+' .rfac-stage{border-radius:5px;}#'+ROOT_ID+' .rfac-timer{padding:1px 2px;margin-bottom:4%;font-size:clamp(6px,1.65vw,8px);border-radius:3px;}#'+ROOT_ID+' .rfac-cell:before{border-width:1px;}#'+ROOT_ID+' .rfac-number{min-width:15px;height:15px;font-size:9px;line-height:13px;}#'+ROOT_ID+' .rfac-status{margin:8px 4px 0;padding:9px;font-size:11px;}#'+ROOT_ID+' .rfac-global-progress{margin:8px auto 14px;padding:10px 11px;}#'+ROOT_ID+' .rfac-tooltip{width:min(250px,calc(100vw - 20px));font-size:12px;}}',
+      '@media(max-width:520px){#'+ROOT_ID+' .rfac-global-progress{margin:10px auto 18px;padding:12px 13px;}#'+ROOT_ID+' .rfac-global-percent{font-size:18px;}#'+ROOT_ID+' .rfac-global-track{height:10px;}#'+ROOT_ID+' .rfac-global-foot{font-size:9px;}}',
+      '@media(prefers-reduced-motion:reduce){#'+ROOT_ID+' *,#'+ROOT_ID+' *:before,.rfac-snowflake{transition:none!important;animation:none!important;}}'
       '@media(hover:none){#'+ROOT_ID+' .rfac-cell:hover:before{border-color:transparent;background:transparent;box-shadow:none;}#'+ROOT_ID+' .rfac-cell:active:before{border-color:rgba(255,224,132,.98);background:rgba(255,190,55,.16);box-shadow:inset 0 0 18px rgba(255,194,65,.28),0 0 20px rgba(255,190,65,.72);}}'
     ].join('');
     var style = document.createElement('style');
@@ -241,6 +255,38 @@
     document.body.appendChild(snowLayer);
   }
 
+  function createTimeProgress() {
+    if (!timePanel || timeProgress) return;
+    timeProgress = document.createElement('div');
+    timeProgress.className = 'rfac-time-progress';
+    timeProgress.innerHTML = '<div class="rfac-time-head"><span>ОСТАЛОСЬ ВРЕМЕНИ ИГРЫ</span><span class="rfac-time-percent">—</span></div><div class="rfac-time-track"><div class="rfac-time-fill"></div></div><div class="rfac-time-caption"><span class="rfac-time-elapsed">Прошло: —</span><span>Всего: 126 часов</span></div>';
+    var wrapper = timePanel.querySelector('.wrapper');
+    if (wrapper && wrapper.parentNode) wrapper.parentNode.insertBefore(timeProgress, wrapper.nextSibling);
+    else timePanel.appendChild(timeProgress);
+  }
+
+  function updateTimeProgress() {
+    if (!timeProgress) return;
+    var remaining = parseRemainingTime();
+    var fill = timeProgress.querySelector('.rfac-time-fill');
+    var percentNode = timeProgress.querySelector('.rfac-time-percent');
+    var elapsedNode = timeProgress.querySelector('.rfac-time-elapsed');
+    if (remaining === null) {
+      if (percentNode) percentNode.textContent = 'ожидание таймера';
+      if (fill) fill.style.width = '0%';
+      if (elapsedNode) elapsedNode.textContent = 'Прошло: —';
+      return;
+    }
+    var remainingRatio = Math.max(0, Math.min(1, remaining / CONFIG.GAME_DURATION_MS));
+    var remainingPercent = remainingRatio * 100;
+    var elapsed = Math.max(0, CONFIG.GAME_DURATION_MS - remaining);
+    var elapsedHours = Math.floor(elapsed / 3600000);
+    var elapsedMinutes = Math.floor((elapsed % 3600000) / 60000);
+    if (percentNode) percentNode.textContent = Math.round(remainingPercent) + '% осталось';
+    if (fill) fill.style.width = remainingPercent + '%';
+    if (elapsedNode) elapsedNode.textContent = 'Прошло: ' + elapsedHours + ' ч ' + pad(elapsedMinutes) + ' мин';
+  }
+
   function updateGlobalProgress(elapsed) {
     if (!globalProgress) return;
     var opened = 0;
@@ -252,7 +298,9 @@
     var count = globalProgress.querySelector('.rfac-global-count');
     var fill = globalProgress.querySelector('.rfac-global-fill');
     var label = globalProgress.querySelector('.rfac-global-percent');
-    if (count) count.textContent = opened + ' из 31 открыто';
+    if (count) count.textContent = opened + ' / 31';
+    var openLabel = globalProgress.querySelector('.rfac-global-open-label');
+    if (openLabel) openLabel.textContent = opened + ' из 31 окошек открыто';
     if (fill) fill.style.width = percent + '%';
     if (label) label.textContent = Math.round(percent) + '%';
   }
@@ -404,10 +452,11 @@
     if (timePanel && timePanel.parentNode) {
       root.parentNode.insertBefore(timePanel, root.nextSibling);
     }
+    createTimeProgress();
 
     globalProgress = document.createElement('section');
     globalProgress.className = 'rfac-global-progress';
-    globalProgress.innerHTML = '<div class="rfac-global-head"><span>ПРОГРЕСС КАЛЕНДАРЯ</span><span class="rfac-global-percent">0%</span></div><div class="rfac-global-track"><div class="rfac-global-fill"></div></div><div class="rfac-global-head" style="margin:8px 0 0;font-weight:500"><span class="rfac-global-count">0 из 31 открыто</span><span>RED FOX · ADVENT</span></div>';
+    globalProgress.innerHTML = '<div class="rfac-global-head"><span class="rfac-global-kicker">RED FOX · ADVENT CALENDAR</span><span class="rfac-global-percent">0%</span></div><div class="rfac-global-head" style="margin-bottom:8px"><strong style="font-size:14px;letter-spacing:.04em">ПРОГРЕСС КАЛЕНДАРЯ</strong><span class="rfac-global-count">0 / 31</span></div><div class="rfac-global-track"><div class="rfac-global-fill"></div></div><div class="rfac-global-foot"><span class="rfac-global-open-label">0 из 31 окошек открыто</span><span>НОВОГОДНЯЯ ИГРА</span></div>';
     if (timePanel && timePanel.parentNode) {
       timePanel.parentNode.insertBefore(globalProgress, timePanel.nextSibling);
     } else {
@@ -442,6 +491,7 @@
       }
     });
     updateGlobalProgress(elapsed);
+    updateTimeProgress();
   }
 
   function init() {
