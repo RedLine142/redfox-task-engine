@@ -5,9 +5,9 @@
 (function (window, document) {
   'use strict';
 
-  var VERSION = '1.0.0';
+  var VERSION = '1.0.1';
   var SCRIPT_ID = 'rf-level-module';
-  var SRC = 'https://cdn.jsdelivr.net/gh/RedLine142/redfox-task-engine@9c416fdeb2e7c63c8f8dbf8c386bab0bbc3037f3/level.js?v=' + VERSION;
+  var SRC = 'https://cdn.jsdelivr.net/gh/RedLine142/redfox-task-engine@421e6975c56580fc1857dd515c71565dfe110b55/level.js?v=' + VERSION;
 
   if (window.RedFoxLevel && window.RedFoxLevel.version === VERSION) {
     if (typeof window.RedFoxLevel.refresh === 'function') window.RedFoxLevel.refresh();
