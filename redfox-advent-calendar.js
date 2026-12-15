@@ -146,7 +146,7 @@
       'body.rfac-page .time .wrapper{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;}' +
       'body.rfac-page .time .level_time,body.rfac-page .time .timer{color:#ffe8b0!important;font:600 14px/1.4 Arial,sans-serif!important;}' +
       'body.rfac-page .rfac-time-progress{display:block;width:100%;clear:both;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,214,140,.16);}' +
-      'body.rfac-page .rfac-time-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:7px;color:#d7c7a6;font:700 10px/1.3 Arial,sans-serif;letter-spacing:.11em;text-transform:uppercase;}' +
+      'body.rfac-page .rfac-time-head{display:none!important;}' +
       'body.rfac-page .rfac-time-percent{color:#ffe1a0;font-size:11px;letter-spacing:.03em;}' +
       '#'+ROOT_ID+' .rfac-time-track-wrap{position:relative;display:grid;grid-template-columns:minmax(115px,170px) minmax(0,1fr) minmax(100px,125px);align-items:center;gap:12px;}' +
       '#'+ROOT_ID+' .rfac-time-side{color:rgba(241,226,197,.8);font:800 9px/1.3 Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;}' +
