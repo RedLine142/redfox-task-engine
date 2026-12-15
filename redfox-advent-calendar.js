@@ -136,7 +136,7 @@
       'body.rfac-page .rfac-global-percent{color:#ffe2a1;font-size:21px;font-weight:800;font-variant-numeric:tabular-nums;text-shadow:0 0 12px rgba(255,191,79,.25);}' +
       'body.rfac-page .rfac-global-track{height:11px;padding:2px;border-radius:20px;overflow:hidden;background:rgba(0,0,0,.35);border:1px solid rgba(255,220,157,.19);box-shadow:inset 0 2px 4px rgba(0,0,0,.35);}' +
       'body.rfac-page .rfac-global-fill{height:100%;width:0;border-radius:20px;background:linear-gradient(90deg,#98601e,#d69b43 58%,#ffe29a);box-shadow:0 0 13px rgba(255,190,67,.48);transition:width .45s ease;}' +
-      'body.rfac-page .rfac-time-head{display:flex!important;justify-content:space-between;align-items:center;gap:10px;margin-bottom:9px;color:rgba(235,214,177,.7);font-size:10px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;}' +
+      'body.rfac-page .rfac-time-head{display:none!important;}' +
       'body.rfac-page .rfac-time-percent{color:#ffe2a1;font-size:17px;font-weight:800;letter-spacing:0;font-variant-numeric:tabular-nums;text-shadow:0 0 12px rgba(255,191,79,.25);}' +
       'body.rfac-page .rfac-time-track{display:block;height:11px;padding:2px;border-radius:20px;overflow:hidden;background:rgba(0,0,0,.35);border:1px solid rgba(255,220,157,.19);box-shadow:inset 0 2px 4px rgba(0,0,0,.35);}' +
       'body.rfac-page .rfac-time-fill{height:100%;width:0;border-radius:20px;background:linear-gradient(90deg,#98601e,#d69b43 58%,#ffe29a);box-shadow:0 0 13px rgba(255,190,67,.48);transition:width .45s ease;}' +
@@ -149,8 +149,8 @@
       'body.rfac-page .rfac-time-head{display:none!important;}' +
       'body.rfac-page .rfac-time-percent{color:#ffe1a0;font-size:11px;letter-spacing:.03em;}' +
       'body.rfac-page .rfac-time-track-wrap{position:relative;display:grid;grid-template-columns:minmax(115px,170px) minmax(0,1fr) minmax(100px,125px);align-items:center;gap:12px;}' +
-      'body.rfac-page .rfac-time-side{color:rgba(241,226,197,.8);font:800 9px/1.3 Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;}' +
-      'body.rfac-page .rfac-time-side.right{text-align:right;letter-spacing:.02em;}' +
+      'body.rfac-page .rfac-time-side{display:inline;color:inherit;font:inherit;letter-spacing:inherit;text-transform:none;}' +
+      'body.rfac-page .rfac-time-side.right{text-align:inherit;letter-spacing:inherit;}' +
       '@media(max-width:520px){body.rfac-page .rfac-time-track{height:9px;}body.rfac-page .rfac-time-percent{font-size:15px;}}' +
       'body.rfac-page .rfac-time-caption{margin-top:7px;}' +
       '@media(max-width:520px){body.rfac-page .time{padding:10px 11px!important;}body.rfac-page .time .level_time,body.rfac-page .time .timer{font-size:12px!important;}body.rfac-page .rfac-global-progress{margin:10px auto 18px;padding:12px 13px;}body.rfac-page .rfac-global-percent{font-size:18px;}body.rfac-page .rfac-global-track,body.rfac-page .rfac-time-track{height:9px;}body.rfac-page .rfac-global-foot,body.rfac-page .rfac-time-caption{font-size:9px;}}';
@@ -181,7 +181,7 @@
     var caption = document.createElement('div');
     caption.className = 'rfac-time-caption';
     var leftCaption = document.createElement('span');
-    leftCaption.textContent = 'ОСТАЛОСЬ ДО ЗАВЕРШЕНИЯ ИГРЫ';
+    leftCaption.textContent = 'До завершения игры осталось — ';
     var rightCaption = document.createElement('span');
     rightCaption.className = 'rfac-time-side right';
     rightCaption.textContent = '—';
@@ -205,14 +205,14 @@
     if (remaining === null) {
       percentNode.textContent = '—';
       fill.style.width = '0%';
-      rightLabel.textContent = 'ОЖИДАНИЕ ТАЙМЕРА';
+      rightLabel.textContent = 'ожидание таймера';
       return;
     }
     var ratio = Math.max(0, Math.min(1, remaining / CONFIG.GAME_DURATION_MS));
     var remainingPercent = Math.round(ratio * 100);
     fill.style.width = remainingPercent + '%';
     percentNode.textContent = remainingPercent + '%';
-    rightLabel.textContent = remainingPercent + '% ОСТАЛОСЬ';
+    rightLabel.textContent = remainingPercent + '%';
   }
 
   function parseRemainingTime() {
