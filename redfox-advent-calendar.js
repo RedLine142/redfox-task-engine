@@ -136,10 +136,10 @@
       'body.rfac-page .rfac-global-percent{color:#ffe2a1;font-size:21px;font-weight:800;font-variant-numeric:tabular-nums;text-shadow:0 0 12px rgba(255,191,79,.25);}' +
       'body.rfac-page .rfac-global-track{height:11px;padding:2px;border-radius:20px;overflow:hidden;background:rgba(0,0,0,.35);border:1px solid rgba(255,220,157,.19);box-shadow:inset 0 2px 4px rgba(0,0,0,.35);}' +
       'body.rfac-page .rfac-global-fill{height:100%;width:0;border-radius:20px;background:linear-gradient(90deg,#98601e,#d69b43 58%,#ffe29a);box-shadow:0 0 13px rgba(255,190,67,.48);transition:width .45s ease;}' +
-      'body.rfac-page .rfac-time-track{display:flex;align-items:stretch;height:30px;padding:3px;gap:0;border:3px solid rgba(239,231,211,.88);border-radius:5px;overflow:hidden;background:#11151b;box-shadow:0 0 0 1px rgba(0,0,0,.8),0 0 13px rgba(255,173,60,.13),inset 0 1px 5px rgba(0,0,0,.8);}' +
-      'body.rfac-page .rfac-time-elapsed,body.rfac-page .rfac-time-remaining{display:flex;align-items:center;justify-content:center;min-width:0;overflow:hidden;white-space:nowrap;transition:width .5s ease;}' +
-      'body.rfac-page .rfac-time-elapsed{background:linear-gradient(180deg,#f8c64f,#d98c12);color:#241707;font:bold 13px/1 Arial,sans-serif;text-shadow:0 1px rgba(255,255,255,.25);}' +
-      'body.rfac-page .rfac-time-remaining{background:repeating-linear-gradient(115deg,rgba(255,103,34,.95) 0 3px,rgba(54,24,17,.95) 3px 11px);color:#ff6b2e;font:bold 18px/1 Arial,sans-serif;text-shadow:0 0 7px rgba(255,92,28,.5);}' +
+      'body.rfac-page .rfac-time-head{display:flex!important;justify-content:space-between;align-items:center;gap:10px;margin-bottom:9px;color:rgba(235,214,177,.7);font-size:10px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;}' +
+      'body.rfac-page .rfac-time-percent{color:#ffe2a1;font-size:17px;font-weight:800;letter-spacing:0;font-variant-numeric:tabular-nums;text-shadow:0 0 12px rgba(255,191,79,.25);}' +
+      'body.rfac-page .rfac-time-track{display:block;height:11px;padding:2px;border-radius:20px;overflow:hidden;background:rgba(0,0,0,.35);border:1px solid rgba(255,220,157,.19);box-shadow:inset 0 2px 4px rgba(0,0,0,.35);}' +
+      'body.rfac-page .rfac-time-fill{height:100%;width:0;border-radius:20px;background:linear-gradient(90deg,#98601e,#d69b43 58%,#ffe29a);box-shadow:0 0 13px rgba(255,190,67,.48);transition:width .45s ease;}' +
       'body.rfac-page .rfac-global-foot,#'+ROOT_ID+' .rfac-time-caption{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:9px;color:rgba(235,220,190,.66);font-size:10px;}' +
       'body.rfac-page .rfac-global-count{color:#ffe6b4;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;}' +
       'body.rfac-page .time{width:min(100%,760px)!important;margin:12px auto 10px!important;padding:13px 16px!important;border:1px solid rgba(255,199,91,.42)!important;border-radius:12px!important;background:linear-gradient(135deg,rgba(17,35,54,.98),rgba(42,25,17,.97))!important;color:#ffe8b0!important;box-shadow:0 10px 28px rgba(0,0,0,.28)!important;text-align:left!important;}' +
@@ -151,7 +151,7 @@
       'body.rfac-page .rfac-time-track-wrap{position:relative;display:grid;grid-template-columns:minmax(115px,170px) minmax(0,1fr) minmax(100px,125px);align-items:center;gap:12px;}' +
       'body.rfac-page .rfac-time-side{color:rgba(241,226,197,.8);font:800 9px/1.3 Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;}' +
       'body.rfac-page .rfac-time-side.right{text-align:right;letter-spacing:.02em;}' +
-      '@media(max-width:520px){body.rfac-page .rfac-time-track-wrap{grid-template-columns:1fr;gap:6px;}body.rfac-page .rfac-time-side.right{text-align:left;}body.rfac-page .rfac-time-track{height:26px;}body.rfac-page .rfac-time-remaining{font-size:15px;}body.rfac-page .rfac-time-elapsed{font-size:11px;}}' +
+      '@media(max-width:520px){body.rfac-page .rfac-time-track{height:9px;}body.rfac-page .rfac-time-percent{font-size:15px;}}' +
       'body.rfac-page .rfac-time-caption{margin-top:7px;}' +
       '@media(max-width:520px){body.rfac-page .time{padding:10px 11px!important;}body.rfac-page .time .level_time,body.rfac-page .time .timer{font-size:12px!important;}body.rfac-page .rfac-global-progress{margin:10px auto 18px;padding:12px 13px;}body.rfac-page .rfac-global-percent{font-size:18px;}body.rfac-page .rfac-global-track,body.rfac-page .rfac-time-track{height:9px;}body.rfac-page .rfac-global-foot,body.rfac-page .rfac-time-caption{font-size:9px;}}';
     (document.head || document.documentElement).appendChild(style);
@@ -161,6 +161,7 @@
     if (!timePanel || timeProgress) return;
     timeProgress = document.createElement('div');
     timeProgress.className = 'rfac-time-progress';
+
     var head = document.createElement('div');
     head.className = 'rfac-time-head';
     var title = document.createElement('span');
@@ -170,29 +171,26 @@
     percent.textContent = '—';
     head.appendChild(title);
     head.appendChild(percent);
-    var trackWrap = document.createElement('div');
-    trackWrap.className = 'rfac-time-track-wrap';
-    var leftLabel = document.createElement('span');
-    leftLabel.className = 'rfac-time-side left';
-    leftLabel.textContent = 'ОСТАЛОСЬ ВРЕМЕНИ ИГРЫ';
+
     var track = document.createElement('div');
     track.className = 'rfac-time-track';
-    var elapsedFill = document.createElement('div');
-    elapsedFill.className = 'rfac-time-elapsed';
-    elapsedFill.textContent = '—';
-    var remainingFill = document.createElement('div');
-    remainingFill.className = 'rfac-time-remaining';
-    remainingFill.textContent = '—';
-    track.appendChild(elapsedFill);
-    track.appendChild(remainingFill);
-    var rightLabel = document.createElement('span');
-    rightLabel.className = 'rfac-time-side right';
-    rightLabel.textContent = '— ОСТАЛОСЬ';
-    trackWrap.appendChild(leftLabel);
-    trackWrap.appendChild(track);
-    trackWrap.appendChild(rightLabel);
+    var fill = document.createElement('div');
+    fill.className = 'rfac-time-fill';
+    track.appendChild(fill);
+
+    var caption = document.createElement('div');
+    caption.className = 'rfac-time-caption';
+    var leftCaption = document.createElement('span');
+    leftCaption.textContent = 'ОСТАЛОСЬ ДО ЗАВЕРШЕНИЯ ИГРЫ';
+    var rightCaption = document.createElement('span');
+    rightCaption.className = 'rfac-time-side right';
+    rightCaption.textContent = '—';
+    caption.appendChild(leftCaption);
+    caption.appendChild(rightCaption);
+
     timeProgress.appendChild(head);
-    timeProgress.appendChild(trackWrap);
+    timeProgress.appendChild(track);
+    timeProgress.appendChild(caption);
     var wrapper = timePanel.querySelector('.wrapper');
     if (wrapper && wrapper.parentNode) wrapper.parentNode.insertBefore(timeProgress, wrapper.nextSibling);
     else timePanel.appendChild(timeProgress);
@@ -202,26 +200,18 @@
     if (!timeProgress) return;
     var remaining = parseRemainingTime();
     var percentNode = timeProgress.querySelector('.rfac-time-percent');
-    var elapsedFill = timeProgress.querySelector('.rfac-time-elapsed');
-    var remainingFill = timeProgress.querySelector('.rfac-time-remaining');
+    var fill = timeProgress.querySelector('.rfac-time-fill');
     var rightLabel = timeProgress.querySelector('.rfac-time-side.right');
     if (remaining === null) {
-      percentNode.textContent = 'ожидание таймера';
-      elapsedFill.style.width = '0%';
-      remainingFill.style.width = '100%';
-      elapsedFill.textContent = '—';
-      remainingFill.textContent = '—';
-      rightLabel.textContent = 'ОЖИДАНИЕ';
+      percentNode.textContent = '—';
+      fill.style.width = '0%';
+      rightLabel.textContent = 'ОЖИДАНИЕ ТАЙМЕРА';
       return;
     }
     var ratio = Math.max(0, Math.min(1, remaining / CONFIG.GAME_DURATION_MS));
     var remainingPercent = Math.round(ratio * 100);
-    var elapsedPercent = 100 - remainingPercent;
-    percentNode.textContent = remainingPercent + '% осталось';
-    elapsedFill.style.width = elapsedPercent + '%';
-    remainingFill.style.width = remainingPercent + '%';
-    elapsedFill.textContent = elapsedPercent >= 12 ? elapsedPercent + '%' : '';
-    remainingFill.textContent = remainingPercent >= 12 ? remainingPercent + '%' : '';
+    fill.style.width = remainingPercent + '%';
+    percentNode.textContent = remainingPercent + '%';
     rightLabel.textContent = remainingPercent + '% ОСТАЛОСЬ';
   }
 
