@@ -9,13 +9,41 @@
   var CONFIG = {
     GAME_DURATION_MS: 126 * 60 * 60 * 1000,
     INTERVAL_MS: 2 * 60 * 60 * 1000,
+    OPEN_AFTER_HOURS: [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40, 42, 44, 46, 48, 50, 52, 54, 56, 58, 60],
     IMAGE_URL: 'https://kemerovo.redfoxkrsk.ru/static/up/images/snow.png',
     OPEN_IMAGE_URL: 'https://kemerovo.redfoxkrsk.ru/static/up/images/oko.png',
     LINKS: {
       1: '/play/safari/9115',
       2: '/play/safari/9116',
       3: '/play/safari/9117',
-      4: '/play/safari/9118'
+      4: '/play/safari/9118',
+      5: '/play/safari/9119',
+      6: '/play/safari/9120',
+      7: '/play/safari/9121',
+      8: '/play/safari/9122',
+      9: '/play/safari/9123',
+      10: '/play/safari/9124',
+      11: '/play/safari/9125',
+      12: '/play/safari/9126',
+      13: '/play/safari/9127',
+      14: '/play/safari/9128',
+      15: '/play/safari/9129',
+      16: '/play/safari/9130',
+      17: '/play/safari/9131',
+      18: '/play/safari/9132',
+      19: '/play/safari/9133',
+      20: '/play/safari/9134',
+      21: '/play/safari/9135',
+      22: '/play/safari/9136',
+      23: '/play/safari/9137',
+      24: '/play/safari/9138',
+      25: '/play/safari/9139',
+      26: '/play/safari/9140',
+      27: '/play/safari/9141',
+      28: '/play/safari/9142',
+      29: '/play/safari/9143',
+      30: '/play/safari/9144',
+      31: '/play/safari/9145'
     }
   };
 
@@ -190,6 +218,11 @@
     return value < 10 ? '0' + value : String(value);
   }
 
+  function unlockTimeForDay(day) {
+    var hours = CONFIG.OPEN_AFTER_HOURS[day - 1];
+    return typeof hours === 'number' ? hours * 60 * 60 * 1000 : null;
+  }
+
   function formatRemaining(ms) {
     if (ms <= 0) return 'ОТКРЫТО';
     var total = Math.ceil(ms / 1000);
@@ -345,7 +378,11 @@
       showToast('Не удалось прочитать таймер игры. Обновите страницу.');
       return;
     }
-    var opensAfter = (day - 1) * CONFIG.INTERVAL_MS;
+    var opensAfter = unlockTimeForDay(day);
+    if (opensAfter === null) {
+      showToast('Для этого окошка не задано время открытия.');
+      return;
+    }
     if (elapsed < opensAfter) {
       showToast('Окошко №' + day + ' откроется через ' + formatRemaining(opensAfter - elapsed) + '.');
       return;
@@ -515,7 +552,12 @@
         return;
       }
 
-      var opensAfter = (cell.day - 1) * CONFIG.INTERVAL_MS;
+      var opensAfter = unlockTimeForDay(cell.day);
+      if (opensAfter === null) {
+        cell.button.classList.add('is-pending');
+        cell.timer.textContent = 'НЕТ ТАЙМИНГА';
+        return;
+      }
       var remaining = opensAfter - elapsed;
       if (remaining <= 0) {
         cell.button.classList.add('is-open');
